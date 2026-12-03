@@ -26,11 +26,25 @@
     },
     {
       "id": "team-iryna-mostova",
-      "caption": "Ірина Мостова"
+      "caption": "Ірина Мостова",
+      "photos": [
+        {
+          "src": "/assets/photos/img-4281.jpg",
+          "focusY": "центр",
+          "focusX": "центр"
+        }
+      ]
     },
     {
       "id": "team-viktoriia-vitvitska",
-      "caption": "Вікторія Вітвіцька"
+      "caption": "Вікторія Вітвіцька",
+      "photos": [
+        {
+          "src": "/assets/photos/tempimagewf2rru.jpg",
+          "focusY": "верх",
+          "focusX": "центр"
+        }
+      ]
     },
     {
       "id": "team-viktoriia-hurniak",
@@ -49,15 +63,36 @@
     },
     {
       "id": "team-svitlana-radkevych",
-      "caption": "Світлана Радкевич"
+      "caption": "Світлана Радкевич",
+      "photos": [
+        {
+          "src": "/assets/photos/img-4283.jpg",
+          "focusY": "центр",
+          "focusX": "центр"
+        }
+      ]
     },
     {
       "id": "team-yurii-klishch",
-      "caption": "Юрій Кліщ"
+      "caption": "Юрій Кліщ",
+      "photos": [
+        {
+          "src": "/assets/photos/img-3904.jpg",
+          "focusY": "верх",
+          "focusX": "центр"
+        }
+      ]
     },
     {
       "id": "team-lidiia-kravchenko",
-      "caption": "Лідія Кравченко"
+      "caption": "Лідія Кравченко",
+      "photos": [
+        {
+          "src": "/assets/photos/img-4282.jpg",
+          "focusY": "центр",
+          "focusX": "центр"
+        }
+      ]
     }
   ]
 }
