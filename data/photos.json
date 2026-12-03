@@ -2,27 +2,219 @@
   "slots": [
     {
       "id": "experiments",
-      "caption": "Експерименти"
+      "caption": "Експерименти",
+      "photos": [
+        {
+          "src": "/assets/photos/eksperymenty-1.jpg",
+          "alt": "Діти дмуть у трубочки й роблять гору мильної піни",
+          "focusY": "центр",
+          "focusX": "центр"
+        },
+        {
+          "src": "/assets/photos/eksperymenty-2.jpg",
+          "alt": "Малюки граються з пухнастою білою піною",
+          "focusY": "верх",
+          "focusX": "центр"
+        },
+        {
+          "src": "/assets/photos/eksperymenty-3.jpg",
+          "alt": "Діти пускають паперові кораблики у воді",
+          "focusY": "центр",
+          "focusX": "центр"
+        }
+      ]
     },
     {
-      "id": "healthy-food",
-      "caption": "Здорове харчування"
+      "id": "chess",
+      "caption": "Шахи",
+      "photos": [
+        {
+          "src": "/assets/photos/shakhy-1.jpg",
+          "alt": "Хлопчик розставляє шахові фігури",
+          "focusY": "верх",
+          "focusX": "центр"
+        },
+        {
+          "src": "/assets/photos/shakhy-2.jpg",
+          "alt": "Діти грають у шахи за столом",
+          "focusY": "верх",
+          "focusX": "центр"
+        },
+        {
+          "src": "/assets/photos/shakhy-3.jpg",
+          "alt": "Старші діти грають у шахи",
+          "focusY": "верх",
+          "focusX": "центр"
+        }
+      ]
     },
     {
       "id": "cooking",
-      "caption": "Готуємо самі"
+      "caption": "Готуємо самі",
+      "photos": [
+        {
+          "src": "/assets/photos/hotuiemo-sami-1.jpg",
+          "alt": "Піца, яку діти приготували самі",
+          "focusY": "верх",
+          "focusX": "центр"
+        },
+        {
+          "src": "/assets/photos/hotuiemo-sami-2.jpg",
+          "alt": "Діти викладають начинку на піцу",
+          "focusY": "центр",
+          "focusX": "центр"
+        },
+        {
+          "src": "/assets/photos/hotuiemo-sami-3.jpg",
+          "alt": "Хлопчик викладає круасани на деко",
+          "focusY": "верх",
+          "focusX": "центр"
+        },
+        {
+          "src": "/assets/photos/hotuiemo-sami-4.jpg",
+          "alt": "Діти з дековим печивом, яке спекли самі",
+          "focusY": "центр",
+          "focusX": "центр"
+        },
+        {
+          "src": "/assets/photos/hotuiemo-sami-5.jpg",
+          "alt": "Малюки тримають деко з печивом",
+          "focusY": "центр",
+          "focusX": "центр"
+        },
+        {
+          "src": "/assets/photos/hotuiemo-sami-6.jpg",
+          "alt": "Діти розкачують тісто",
+          "focusY": "центр",
+          "focusX": "центр"
+        }
+      ]
     },
     {
       "id": "sensory",
-      "caption": "Сенсорика"
+      "caption": "Сенсорика",
+      "photos": [
+        {
+          "src": "/assets/photos/sensoryka-1.jpg",
+          "alt": "Малюки граються з піском у сенсорній коробці",
+          "focusY": "верх",
+          "focusX": "центр"
+        },
+        {
+          "src": "/assets/photos/sensoryka-2.jpg",
+          "alt": "Діти сидять колом біля сенсорної коробки",
+          "focusY": "центр",
+          "focusX": "центр"
+        },
+        {
+          "src": "/assets/photos/sensoryka-3.jpg",
+          "alt": "Діти граються з машинками в кінетичному піску",
+          "focusY": "верх",
+          "focusX": "центр"
+        },
+        {
+          "src": "/assets/photos/sensoryka-4.jpg",
+          "alt": "Малюки граються з водою на килимі",
+          "focusY": "верх",
+          "focusX": "центр"
+        }
+      ]
+    },
+    {
+      "id": "creativity",
+      "caption": "Творчість",
+      "photos": [
+        {
+          "src": "/assets/photos/tvorchist-1.jpg",
+          "alt": "Діти клеять вату й роблять зимові малюнки",
+          "focusY": "верх",
+          "focusX": "центр"
+        },
+        {
+          "src": "/assets/photos/tvorchist-2.jpg",
+          "alt": "Хлопчики малюють фарбами на мольберті",
+          "focusY": "верх",
+          "focusX": "центр"
+        },
+        {
+          "src": "/assets/photos/tvorchist-3.jpg",
+          "alt": "Малюки ліплять з тіста",
+          "focusY": "центр",
+          "focusX": "центр"
+        },
+        {
+          "src": "/assets/photos/tvorchist-4.jpg",
+          "alt": "Хлопчик рахує з прищепками й картками",
+          "focusY": "верх",
+          "focusX": "центр"
+        },
+        {
+          "src": "/assets/photos/tvorchist-5.jpg",
+          "alt": "Хлопчики будують з конструктора",
+          "focusY": "верх",
+          "focusX": "центр"
+        },
+        {
+          "src": "/assets/photos/tvorchist-6.jpg",
+          "alt": "Малюки граються з великим конструктором",
+          "focusY": "верх",
+          "focusX": "центр"
+        }
+      ]
     },
     {
       "id": "summer-camp",
-      "caption": "Літній табір"
+      "caption": "Літній табір",
+      "photos": [
+        {
+          "src": "/assets/photos/litnii-tabir-1.jpg",
+          "alt": "Діти купаються в басейні у дворі",
+          "focusY": "центр",
+          "focusX": "центр"
+        },
+        {
+          "src": "/assets/photos/litnii-tabir-2.jpg",
+          "alt": "Малюки граються в басейні влітку",
+          "focusY": "центр",
+          "focusX": "центр"
+        },
+        {
+          "src": "/assets/photos/litnii-tabir-3.jpg",
+          "alt": "Діти катаються на каруселі на майданчику",
+          "focusY": "верх",
+          "focusX": "центр"
+        }
+      ]
     },
     {
       "id": "holidays",
-      "caption": "Свята і традиції"
+      "caption": "Свята і традиції",
+      "photos": [
+        {
+          "src": "/assets/photos/sviata-1.jpg",
+          "alt": "Діти у вишиванках",
+          "focusY": "центр",
+          "focusX": "центр"
+        },
+        {
+          "src": "/assets/photos/sviata-2.jpg",
+          "alt": "Осіннє свято з гарбузами",
+          "focusY": "низ",
+          "focusX": "центр"
+        },
+        {
+          "src": "/assets/photos/sviata-3.jpg",
+          "alt": "Діти в костюмах на Гелловін",
+          "focusY": "верх",
+          "focusX": "центр"
+        },
+        {
+          "src": "/assets/photos/sviata-4.jpg",
+          "alt": "Свято з аніматорами в групі",
+          "focusY": "центр",
+          "focusX": "центр"
+        }
+      ]
     },
     {
       "id": "team-iryna-mostova",
