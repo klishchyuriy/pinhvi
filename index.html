@@ -69,13 +69,16 @@ a{color:#1B5E96}a:hover{color:#0F2B46}
 .pv-ping{transform-box:fill-box;transform-origin:center;animation:pv-ping 2.4s cubic-bezier(.2,.8,.2,1) infinite}
 .pv-ping2{animation-delay:1.2s}
 .pv-btn{position:relative;overflow:hidden;border:0;cursor:pointer;font-family:inherit;transition:transform .35s cubic-bezier(.16,1,.3,1),box-shadow .35s ease}
-.pv-btn:hover{transform:translateY(-3px);box-shadow:0 18px 36px -16px rgba(15,43,70,.5)}
 .pv-btn:focus-visible,.pv-pill:focus-visible{outline:3px solid #1B5E96;outline-offset:3px}
 .pv-btn-shine::after{content:"";position:absolute;top:0;left:0;width:22%;height:100%;background:rgba(255,255,255,.38);animation:pv-shine 4.5s ease-in-out infinite;pointer-events:none}
 .pv-card{transition:transform .5s cubic-bezier(.16,1,.3,1),box-shadow .5s ease}
-.pv-card:hover{transform:translateY(-8px);box-shadow:0 30px 60px -28px rgba(15,43,70,.4)}
 .pv-media{transition:transform 1s cubic-bezier(.16,1,.3,1)}
+/* Hover лише там, де є миша: на телефонах картки й кнопки не «залипають» піднятими після дотику */
+@media (hover: hover) and (pointer: fine){
+.pv-btn:hover{transform:translateY(-3px);box-shadow:0 18px 36px -16px rgba(15,43,70,.5)}
+.pv-card:hover{transform:translateY(-8px);box-shadow:0 30px 60px -28px rgba(15,43,70,.4)}
 .pv-card:hover .pv-media{transform:scale(1.05)}
+}
 [hidden]{display:none !important}
 .pv-progress{position:fixed;top:0;left:0;right:0;height:4px;background:#F2A03D;transform-origin:0 50%;transform:scaleX(0);z-index:60}
 .pv-bento{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:240px;gap:18px}
@@ -106,10 +109,13 @@ a{color:#1B5E96}a:hover{color:#0F2B46}
 .pv-progress{animation:pv-grow linear both;animation-timeline:scroll(root)}
 }
 @supports not (animation-timeline: view()){.pv-progress{display:none}}
+/* Менше руху: без снігу, стрічок, tilt і scroll-анімацій; разові появи — одразу в кінцевому стані */
 @media (prefers-reduced-motion: reduce){
-.pv-hero-out{animation:none}
-.pv-btn-shine::after{display:none}
-.pv-float{animation-duration:10s}
+*,*::before,*::after{animation-duration:.01ms !important;animation-delay:0s !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important}
+.pv-reveal,.pv-tilt,.pv-slide-l,.pv-slide-r,.pv-hero-out,.pv-progress{animation:none !important}
+.pv-progress{display:none}
+.pv-snow,.pv-btn-shine::after{display:none}
+.pv-marquee,.pv-marquee-rev,.pv-kin,.pv-kin-rev,.pv-wordmark{animation:none !important}
 }
 
 /* Малі екрани: iPhone 5/SE (320px) і вузькі Android */
@@ -156,7 +162,7 @@ a{color:#8CC3EE}a:hover{color:#FFFFFF}
 .pv-in{background:#0E2236;border-color:#284762;color:#EAF3FB}
 .pv-in:focus{background:#11273C;border-color:#8CC3EE;box-shadow:0 0 0 4px rgba(140,195,238,.18)}
 .pv-in::placeholder{color:#7F98B0}
-.pv-card:hover{box-shadow:0 30px 60px -28px rgba(0,0,0,.7)}
+@media (hover: hover) and (pointer: fine){.pv-card:hover{box-shadow:0 30px 60px -28px rgba(0,0,0,.7)}}
 .pv-wordmark{color:rgba(140,195,238,.08) !important}
 .pv-btn:focus-visible,.pv-pill:focus-visible{outline-color:#8CC3EE}
 }
