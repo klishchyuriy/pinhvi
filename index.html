@@ -124,6 +124,8 @@ a{color:#1B5E96}a:hover{color:#0F2B46}
 .pv-timeline{padding:18px 16px 18px 0 !important}
 .pv-timeline-line{left:96px !important}
 }
+/* Сенсорні екрани: зона дотику посилань у контактах і футері не менша за 44×44 */
+@media (max-width: 1023.98px), (pointer: coarse){.pv-tap{display:inline-flex;align-items:center;min-height:44px}}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 input,select,textarea,button{font-size:max(16px,1em)}
 
@@ -547,9 +549,9 @@ a{color:#8CC3EE}a:hover{color:#FFFFFF}
 </div>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 22px; font-size: 18px">
 <div style="display: flex; flex-direction: column"><span style="font-size: 14px; color: var(--fg-muted, #3B5672)">Адреса</span><span style="font-weight: 800">Київ, вул. Практична, 6</span><span style="font-size: 15px; color: var(--fg-muted, #3B5672)">Теремки-2, ЖК Park Land</span></div>
-<div style="display: flex; flex-direction: column"><span style="font-size: 14px; color: var(--fg-muted, #3B5672)">Телефон</span><a href="tel:+380731641250" style="font-weight: 800; text-decoration: none">+380 73 164 12 50</a></div>
+<div style="display: flex; flex-direction: column"><span style="font-size: 14px; color: var(--fg-muted, #3B5672)">Телефон</span><a href="tel:+380731641250" class="pv-tap" style="font-weight: 800; text-decoration: none">+380 73 164 12 50</a></div>
 <div style="display: flex; flex-direction: column"><span style="font-size: 14px; color: var(--fg-muted, #3B5672)">Години роботи</span><span style="font-weight: 800">8:00–19:00</span></div>
-<div style="display: flex; flex-direction: column"><span style="font-size: 14px; color: var(--fg-muted, #3B5672)">Instagram</span><a href="https://www.instagram.com/pinhvi.ua/" style="font-weight: 800; text-decoration: none">@pinhvi.ua</a></div>
+<div style="display: flex; flex-direction: column"><span style="font-size: 14px; color: var(--fg-muted, #3B5672)">Instagram</span><a href="https://www.instagram.com/pinhvi.ua/" class="pv-tap" style="font-weight: 800; text-decoration: none">@pinhvi.ua</a></div>
 </div>
 <div style="display: flex; flex-wrap: wrap; gap: 12px">
 <button type="button" data-open-form="" class="pv-btn pv-btn-shine" style="display: inline-flex; align-items: center; min-height: 60px; padding: 0 34px; border-radius: 999px; background: #F2A03D; color: #0F2B46; font-weight: 800; font-size: 17px">Записатися на екскурсію</button>
@@ -594,7 +596,7 @@ a{color:#8CC3EE}a:hover{color:#FFFFFF}
 <footer style="background: var(--bg-navy, #0F2B46); color: #C9DCEC; overflow: hidden">
 <div style="max-width: 1240px; margin: 0 auto; padding: 56px clamp(16px, 4vw, 28px) 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; font-size: 14px">
 <div style="display: flex; align-items: center; gap: 14px"><img src="assets/logo.png" alt="" style="width: 52px; height: 52px; border-radius: 50%; display: block"><span>© Дитячий садок «Пінгві», Київ</span></div>
-<div style="display: flex; flex-wrap: wrap; gap: 24px"><a href="tel:+380731641250" style="color: #FFFFFF; text-decoration: none; font-weight: 700">+380 73 164 12 50</a><a href="https://www.instagram.com/pinhvi.ua/" style="color: #FFFFFF; text-decoration: none; font-weight: 700">@pinhvi.ua</a></div>
+<div style="display: flex; flex-wrap: wrap; gap: 24px"><a href="tel:+380731641250" class="pv-tap" style="color: #FFFFFF; text-decoration: none; font-weight: 700">+380 73 164 12 50</a><a href="https://www.instagram.com/pinhvi.ua/" class="pv-tap" style="color: #FFFFFF; text-decoration: none; font-weight: 700">@pinhvi.ua</a></div>
 </div>
 <div class="pv-reveal" aria-hidden="true" style="font-family: 'Comfortaa', sans-serif; font-weight: 700; font-size: clamp(72px, 19vw, 290px); line-height: 1; letter-spacing: -4px; text-align: center; color: rgba(201,220,236,.09); padding: 0 0 40px">ПІНГВІ</div>
 </footer>
