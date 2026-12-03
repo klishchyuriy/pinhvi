@@ -109,14 +109,7 @@ a{color:#1B5E96}a:hover{color:#0F2B46}
 .pv-progress{animation:pv-grow linear both;animation-timeline:scroll(root)}
 }
 @supports not (animation-timeline: view()){.pv-progress{display:none}}
-/* Менше руху: без снігу, стрічок, tilt і scroll-анімацій; разові появи — одразу в кінцевому стані */
-@media (prefers-reduced-motion: reduce){
-*,*::before,*::after{animation-duration:.01ms !important;animation-delay:0s !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important}
-.pv-reveal,.pv-tilt,.pv-slide-l,.pv-slide-r,.pv-hero-out,.pv-progress{animation:none !important}
-.pv-progress{display:none}
-.pv-snow,.pv-btn-shine::after{display:none}
-.pv-marquee,.pv-marquee-rev,.pv-kin,.pv-kin-rev,.pv-wordmark{animation:none !important}
-}
+/* Анімації свідомо показуються всім: prefers-reduced-motion не враховується (рішення власника сайту) */
 
 /* Малі екрани: iPhone 5/SE (320px) і вузькі Android */
 /* Бічні відступи контенту: щонайменше під вирізом / Dynamic Island у горизонтальній орієнтації */
