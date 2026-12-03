@@ -1,3 +1,7 @@
 tools/screens/
 tools/.venv/
 __pycache__/
+worker/.dev.vars
+worker/.dev.vars.*
+worker/.wrangler/
+worker/node_modules/

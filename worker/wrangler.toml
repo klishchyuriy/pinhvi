@@ -1,0 +1,20 @@
+name = "pinhvi-zayavky"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+# Секрети TELEGRAM_BOT_TOKEN і TELEGRAM_CHAT_ID задаються лише командою
+#   npx wrangler secret put <НАЗВА>
+# і НІКОЛИ не записуються в цей файл.
+
+[vars]
+ALLOWED_ORIGIN = "https://klishchyuriy.github.io"
+
+# Не більше 3 заявок на хвилину з однієї IP-адреси
+[[ratelimits]]
+name = "FORM_LIMITER"
+namespace_id = "1001"
+simple = { limit = 3, period = 60 }
+
+[observability]
+enabled = true
