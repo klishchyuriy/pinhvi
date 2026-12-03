@@ -1,0 +1,43 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project
+
+Landing page for the private kindergarten «Пінгві» (Kyiv, Teremky, Park Land residential complex). All site copy is in Ukrainian; commit messages are written in Ukrainian too.
+
+## Rules
+
+- Always reply to the user in Ukrainian.
+- Do not change the site's texts (copy, headings, labels) unless the user explicitly asks for that specific text change.
+- Never push to `main`. Work on a separate branch.
+- «Анімації свідомо показуються всім, prefers-reduced-motion не враховується — рішення власника сайту». Do not add `@media (prefers-reduced-motion: reduce)` rules that disable or simplify animations, and don't flag this as an accessibility issue to "fix". People turn that setting on without knowing it and then think the site is broken.
+- Brand colors: navy `#0F2B46` and orange `#F2A03D`. Brand fonts: Comfortaa (display/headings) and Montserrat (body). Don't introduce other brand colors or fonts.
+
+Static site with no build step, package manager or linter: the whole site is `index.html` plus `assets/` (currently just `logo.png`). It is deployed via GitHub Pages from `main` (`.nojekyll` disables Jekyll processing).
+
+Preview locally by opening `index.html` directly or serving the folder, e.g. `python3 -m http.server 8000`.
+
+## Responsive check
+
+`tools/check_responsive.py` (Playwright, Chromium + WebKit) takes full-page screenshots at 19 widths (280–1920), light and dark, plus landscape for phones and the sign-up modal on touch sizes. It also reports horizontal scroll, elements past the screen edge, contrast below 4.5:1 (3:1 for large text), touch targets under 44×44 and inputs under 16px. It exits 1 if anything is found.
+
+```
+python3 -m venv tools/.venv && tools/.venv/bin/pip install playwright pillow
+tools/.venv/bin/python -m playwright install chromium webkit
+tools/.venv/bin/python tools/check_responsive.py --out tools/screens/latest   # full run, ~3 min
+tools/.venv/bin/python tools/check_responsive.py --widths 320 --engines webkit --schemes dark --no-shots   # quick subset
+```
+
+Results go to `<out>/report.md`. `tools/screens/` and `tools/.venv/` are gitignored: never commit screenshots. Light mode at ≥1024px must stay visually unchanged; diff against a baseline run when touching shared styles.
+
+## How `index.html` is built
+
+- **One file, mostly inline styles.** Layout and visuals live in `style="..."` attributes on each element. The single `<style>` block in `<head>` holds only what inline styles can't express: `@keyframes`, `@property`, scroll-driven animations, media queries, `:hover`/`:focus` states, and dark mode.
+- **Color tokens with fallbacks.** Inline styles use `var(--token, #lightValue)`, e.g. `var(--bg-card, #FFFFFF)`. The light values exist only as these fallbacks; the `--*` custom properties are defined *only* inside `@media (prefers-color-scheme: dark)` on `:root`. To add a themed color, use the `var(--name, #light)` pattern inline and add `--name` to the dark-mode `:root` block. Hardcoded colors without a `var()` will not adapt to dark mode (some elements, like `.pv-in` inputs, get explicit dark overrides in that block instead).
+- **`pv-` class prefix** marks behaviors defined in `<style>`: animations (`pv-reveal`, `pv-tilt`, `pv-slide-l/r`, `pv-hero-out`, `pv-progress` use `animation-timeline: view()/scroll()` inside `@supports`, with a fallback), marquees (`pv-kin`, `pv-marquee`), and interaction/layout helpers (`pv-card`, `pv-btn`, `pv-bento`, `pv-nav`, …).- **Small-screen fixes** (down to 280px) are `!important` overrides in media queries, targeting `pv-` classes added for that purpose (`pv-timeline`, `pv-glass`, `pv-comp-title`, `pv-group-cta`, `pv-tap`, …) or section ids. Don't target elements by matching inline style text (`[style*="…"]`): add a class instead.
+- **Safe areas:** `viewport-fit=cover` is on, so content containers carry `pv-wrap`, which keeps side padding ≥ `env(safe-area-inset-*)`. A new full-width section needs `pv-wrap` too. Hover effects live inside `@media (hover: hover) and (pointer: fine)`.
+- **SVG colors in dark mode:** presentation attributes like `stroke="#1B5E96"` can't use `var()`, so themed icons use `style="stroke: var(--ic-blue, #1B5E96)"` instead (likewise `--ic-brown`, `--mtn*`, `--map-*`).
+- **Sections** are `<section id="...">` anchors used by the header nav: `top`, `about`, `groups`, `activities`, `team`, `schedule`, `compensation`, `contacts`, then `footer`.
+- **Sign-up modal** (`#signup`) and the only script sit at the end of the body. Any element with `data-open-form="<group>"` opens the modal and preselects that group; `data-group` / `data-time` buttons are toggle-pills that write into hidden inputs. On submit, the form POSTs `FormData` to the URL in the form's `data-endpoint` attribute if present (none is set yet, so submissions currently go nowhere) and then shows `#signup-done`.
+- Both brand fonts are loaded from Google Fonts in `<head>`.
