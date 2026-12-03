@@ -209,7 +209,7 @@ a[href^="tel:"]{white-space:nowrap}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 input,select,textarea,button{font-size:max(16px,1em)}
 /* Фото з data/photos.json (редагуються через Pages CMS): одне фото або карусель як в Instagram на scroll-snap */
-.pv-ph{position:absolute;inset:0;overflow:hidden;border-radius:inherit}
+.pv-ph{position:absolute;inset:0;z-index:0;overflow:hidden;border-radius:inherit}
 .pv-ph-host{position:relative;overflow:hidden}
 .pv-ph img{display:block;width:100%;height:100%;object-fit:cover;object-position:center;-webkit-user-drag:none;user-select:none}
 .pv-ph-track{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
@@ -221,6 +221,9 @@ input,select,textarea,button{font-size:max(16px,1em)}
 .pv-ph-dots > span{flex:0 0 auto;width:6px;height:6px;border-radius:50%;background:#F2A03D;opacity:.45;transition:opacity .35s ease,transform .35s cubic-bezier(.16,1,.3,1)}
 .pv-ph-dots > span.pv-on{opacity:1;transform:scale(1.4)}
 /* в аватарках команди — дрібніші */
+/* м'яке затемнення знизу (≈ нижня третина): плашка з підписом і крапки читаються на світлих фото, верх лишається яскравим */
+.pv-media .pv-ph::after{content:"";position:absolute;left:0;right:0;bottom:0;height:42%;z-index:1;pointer-events:none;background:linear-gradient(to top,rgba(15,43,70,.5) 0%,rgba(15,43,70,.36) 30%,rgba(15,43,70,.16) 62%,rgba(15,43,70,0) 100%)}
+.pv-media .pv-ph-dots{left:auto;right:16px;bottom:16px;transform:none}
 .pv-ph-host .pv-ph-dots{bottom:7px;gap:4px;padding:3px 6px}
 .pv-ph-host .pv-ph-dots > span{width:5px;height:5px}
 .pv-ph-nav{display:none;position:absolute;top:50%;z-index:2;width:40px;height:40px;margin-top:-20px;border:0;padding:0;border-radius:50%;background:rgba(255,255,255,.92);color:#0F2B46;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 18px -8px rgba(15,43,70,.6);opacity:0;transition:opacity .25s ease,transform .25s ease}
@@ -260,6 +263,7 @@ a{color:#8CC3EE}a:hover{color:#FFFFFF}
 /* фото трохи приглушені, щоб не сліпили на темній сторінці */
 .pv-ph img{filter:brightness(.9) contrast(1.04)}
 .pv-ph-dots{background:rgba(5,15,26,.5)}
+.pv-media .pv-ph::after{height:46%;background:linear-gradient(to top,rgba(15,43,70,.72) 0%,rgba(15,43,70,.52) 30%,rgba(15,43,70,.22) 62%,rgba(15,43,70,0) 100%)}
 .pv-ph-nav{background:rgba(17,39,60,.92);color:#EAF3FB;box-shadow:0 6px 18px -8px rgba(0,0,0,.8)}
 }
 </style>
@@ -900,10 +904,16 @@ a{color:#8CC3EE}a:hover{color:#FFFFFF}
     dots=document.createElement('div');dots.className='pv-ph-dots';dots.setAttribute('aria-hidden','true');
     for(var i=0;i<n;i++)dots.appendChild(document.createElement('span'));
     box.appendChild(dots);
-    // у картках «Наш день» крапки стоять по центру над плашкою з підписом, хоч би якої висоти вона була
+    // у картках «Наш день» крапки в правому нижньому куті: на одній лінії з плашкою-пігулкою,
+    // а якщо плашка широка (чи поруч не вміщаються) — над плашкою, по її правому краю
     var plate=media&&host.nextElementSibling;
     if(plate){
-      var card=host.parentNode,place=function(){var h=card.clientHeight;if(h&&plate.offsetParent===card)dots.style.bottom=(h-plate.offsetTop+10)+'px';};
+      var card=host.parentNode,place=function(){
+        var h=card.clientHeight,w=card.clientWidth,st=dots.style;if(!h||plate.offsetParent!==card)return;
+        var pr=plate.offsetLeft+plate.offsetWidth,gap=plate.offsetLeft;
+        if(plate.offsetWidth<w*.7&&pr+12<w-gap-dots.offsetWidth){st.right=gap+'px';st.bottom=(h-plate.offsetTop-plate.offsetHeight+Math.round((plate.offsetHeight-dots.offsetHeight)/2))+'px';}
+        else{st.right=(w-pr)+'px';st.bottom=(h-plate.offsetTop+10)+'px';}
+      };
       place();
       if(window.ResizeObserver){var ro=new ResizeObserver(place);ro.observe(plate);ro.observe(box);}else window.addEventListener('resize',place);
     }
