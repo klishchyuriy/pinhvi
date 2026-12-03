@@ -29,20 +29,20 @@
       "caption": "Шахи",
       "photos": [
         {
-          "src": "/assets/photos/shakhy-1.jpg",
-          "alt": "Хлопчик розставляє шахові фігури",
-          "focusY": "верх",
-          "focusX": "центр"
-        },
-        {
           "src": "/assets/photos/shakhy-2.jpg",
           "alt": "Діти грають у шахи за столом",
-          "focusY": "верх",
+          "focusY": "низ",
           "focusX": "центр"
         },
         {
           "src": "/assets/photos/shakhy-3.jpg",
           "alt": "Старші діти грають у шахи",
+          "focusY": "центр",
+          "focusX": "центр"
+        },
+        {
+          "src": "/assets/photos/shakhy-1.jpg",
+          "alt": "Хлопчик розставляє шахові фігури",
           "focusY": "верх",
           "focusX": "центр"
         }
