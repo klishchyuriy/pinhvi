@@ -63,6 +63,7 @@ TOUCH_MAX = 1023    # < 1024: сенсорний пристрій (is_mobile + h
 # Scroll-driven анімації в headless-скріні лишаються на першому кадрі (порожньо).
 FREEZE_CSS = """
 .pv-reveal,.pv-tilt,.pv-slide-l,.pv-slide-r,.pv-hero-out{animation:none!important}
+.pv-io .pv-reveal,.pv-io .pv-tilt{opacity:1!important}
 """
 
 # Разові анімації домотуємо до кінця, нескінченні ставимо на паузу в одній точці,

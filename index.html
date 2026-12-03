@@ -109,6 +109,12 @@ a{color:#1B5E96}a:hover{color:#0F2B46}
 .pv-progress{animation:pv-grow linear both;animation-timeline:scroll(root)}
 }
 @supports not (animation-timeline: view()){.pv-progress{display:none}}
+/* Запасний варіант для Safari < 26, iOS 15+ і вбудованих браузерів (Telegram тощо):
+   без animation-timeline поява блоків запускається через IntersectionObserver.
+   Клас .pv-io ставить скрипт у <head>, тож без JS блоки просто видимі. */
+.pv-io .pv-reveal:not(.pv-seen),.pv-io .pv-tilt:not(.pv-seen){opacity:0}
+.pv-io .pv-reveal.pv-seen{animation:pv-up .9s cubic-bezier(.16,1,.3,1) both}
+.pv-io .pv-tilt.pv-seen{animation:pv-tilt 1s cubic-bezier(.16,1,.3,1) both}
 /* Анімації свідомо показуються всім: prefers-reduced-motion не враховується (рішення власника сайту) */
 
 /* Малі екрани: iPhone 5/SE (320px) і вузькі Android */
@@ -165,6 +171,10 @@ a{color:#8CC3EE}a:hover{color:#FFFFFF}
 .pv-edge{box-shadow:inset 0 0 0 1.5px #3A6283 !important}
 }
 </style>
+<script>
+/* Немає scroll-driven анімацій (animation-timeline: view()) — вмикаємо запасний варіант через IntersectionObserver */
+(function(){var c=window.CSS,ok=c&&c.supports&&c.supports('animation-timeline','view()');if(!ok&&'IntersectionObserver' in window)document.documentElement.classList.add('pv-io');})();
+</script>
 </head>
 <body>
 <div style="font-family: 'Montserrat', sans-serif; color: var(--fg, #0F2B46); background: var(--bg-page, #F4F9FD); line-height: 1.55; font-size: 17px; overflow-x: clip">
@@ -663,6 +673,22 @@ a{color:#8CC3EE}a:hover{color:#FFFFFF}
 
 
 </div>
+<script>
+/* Поява блоків при прокрутці для браузерів без animation-timeline: view() */
+(function(){
+  if(!document.documentElement.classList.contains('pv-io'))return;
+  var io=new IntersectionObserver(function(entries){
+    var n=0;
+    entries.forEach(function(e){
+      if(!e.isIntersecting)return;
+      e.target.style.animationDelay=Math.min(n++,4)*90+'ms';
+      e.target.classList.add('pv-seen');
+      io.unobserve(e.target);
+    });
+  },{rootMargin:'0px 0px -10% 0px',threshold:0});
+  document.querySelectorAll('.pv-reveal,.pv-tilt').forEach(function(el){io.observe(el);});
+})();
+</script>
 <script>
 (function(){
   var m=document.getElementById('signup'), wrap=document.getElementById('signup-form-wrap'), done=document.getElementById('signup-done'), form=document.getElementById('signup-form');
