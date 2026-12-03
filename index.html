@@ -59,6 +59,7 @@ a{color:#1B5E96}a:hover{color:#0F2B46}
 45%{transform:scale(1.5);box-shadow:0 0 0 12px rgba(242,160,61,.35),0 0 30px 8px rgba(242,160,61,.7)}
 100%{transform:scale(1);box-shadow:0 0 0 7px rgba(242,160,61,.3),0 0 22px 6px rgba(242,160,61,.75)}}
 @keyframes pv-tl-row{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+.pv-tl-row > span:first-child{white-space:nowrap}
 .pv-tl-fill{position:absolute;inset:0;border-radius:2px;background:#F2A03D;transform-origin:50% 0;transform:scaleY(0);box-shadow:0 0 12px 1px rgba(242,160,61,.6)}
 .pv-float{animation:pv-float 7s ease-in-out infinite}
 .pv-ring{animation:pv-spin 40s linear infinite}
@@ -160,12 +161,14 @@ html{scrollbar-gutter:stable}
 @media (max-width: 520px){
 #compensation .pv-glow > div{padding:28px 22px !important;gap:28px !important}
 #compensation .pv-btn{flex:1 1 100% !important;justify-content:center;padding:0 20px !important}
-#schedule ol > li{grid-template-columns:74px 18px minmax(0,1fr) !important;gap:10px !important}
-#schedule ol > li > span:first-child{font-size:14px !important}
+/* час у таймлайні: шрифт 12–14px, колонка = 6em цього шрифту (≈ ширина «13:00–15:00»), лінія під крапками */
+.pv-timeline{--tl-fs:clamp(12px,3.4vw,14px)}
+#schedule ol > li{grid-template-columns:calc(var(--tl-fs) * 6) 18px minmax(0,1fr) !important;gap:10px !important}
+#schedule ol > li > span:first-child{font-size:var(--tl-fs) !important}
 #schedule ol > li > span:last-child{font-size:16px !important}
 #schedule ol{padding-left:4px !important}
 .pv-timeline{padding:18px 16px 18px 0 !important}
-.pv-timeline-line{left:96px !important}
+.pv-timeline-line{left:calc(var(--tl-fs) * 6 + 22px) !important}
 }
 /* Сенсорні екрани: зона дотику посилань у контактах і футері не менша за 44×44 */
 @media (max-width: 1023.98px), (pointer: coarse){.pv-tap{display:inline-flex;align-items:center;min-height:44px}}
@@ -559,7 +562,7 @@ a{color:#8CC3EE}a:hover{color:#FFFFFF}
 </div>
 </div>
 <div class="pv-tilt pv-timeline" style="flex: 999 1 420px; min-width: 0; position: relative; background: var(--bg-card, #FFFFFF); border-radius: 32px; padding: 22px 28px 22px 0; border: 1px solid var(--bd-soft, rgba(15,43,70,.06))">
-<div class="pv-timeline-line" aria-hidden="true" style="position: absolute; left: 156px; top: 22px; bottom: 22px; width: 2px; background: var(--bg-blue2, #D4E5F2)"><div class="pv-tl-fill"></div></div>
+<div class="pv-timeline-line" aria-hidden="true" style="position: absolute; left: 143px; top: 22px; bottom: 22px; width: 2px; background: var(--bg-blue2, #D4E5F2)"><div class="pv-tl-fill"></div></div>
 <ol style="position: relative; list-style: none; margin: 0; padding: 0">
 <li class="pv-tl-row" style="display: grid; grid-template-columns: 120px 24px minmax(0, 1fr); align-items: center; gap: 12px; padding: 9px 0">
 <span class="pv-tl-in" style="font-weight: 800; font-size: 15px; color: var(--fg-link, #1B5E96); text-align: right">8:00</span>
