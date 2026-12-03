@@ -13,6 +13,8 @@
     --schemes light,dark        режими
     --no-shots                  тільки перевірки, без скрінів
     --no-modal                  без перевірки модалки запису
+    --zoom 1,1.15,1.25          ще й зі збільшеним масштабом сторінки
+    --portrait-only             без горизонтальної орієнтації
 
 Що робить:
   * скріни на кожній ширині, у світлому й темному режимі, для телефонів (< 600px)
@@ -89,7 +91,7 @@ FREEZE_JS = """
 CHECK_JS = r"""
 (opts) => {
   const vw = document.documentElement.clientWidth;
-  const out = {hscroll: null, overflow: [], contrast: [], targets: [], inputs: []};
+  const out = {hscroll: null, overflow: [], contrast: [], targets: [], inputs: [], placeholder: [], wrap: []};
 
   const desc = (el) => {
     let s = el.tagName.toLowerCase();
@@ -213,6 +215,38 @@ CHECK_JS = r"""
     const fs = parseFloat(getComputedStyle(el).fontSize);
     if (fs < 16) out.inputs.push(`${desc(el)} | ${fs}px`);
   }
+
+  // 6. плейсхолдер видно повністю (лише у відкритій модалці)
+  if (opts.modal) {
+    for (const el of document.querySelectorAll('#signup input[placeholder],#signup textarea[placeholder]')) {
+      if (!visible(el)) continue;
+      const cs = getComputedStyle(el);
+      const innerW = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      const m = document.createElement('div');
+      m.textContent = el.placeholder;
+      const ps = getComputedStyle(el, '::placeholder');
+      m.style.cssText = `position:absolute;visibility:hidden;left:-9999px;top:0;box-sizing:content-box;font:${cs.fontStyle} ${cs.fontWeight} ${ps.fontSize || cs.fontSize}/${cs.lineHeight} ${cs.fontFamily};letter-spacing:${cs.letterSpacing};` +
+        (el.tagName === 'TEXTAREA' ? `width:${innerW}px;white-space:pre-wrap;word-wrap:break-word` : 'white-space:pre');
+      document.body.appendChild(m);
+      const r = m.getBoundingClientRect(); m.remove();
+      const innerH = el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      if (el.tagName === 'TEXTAREA' ? r.height > innerH + 1 : r.width > innerW + 1)
+        out.placeholder.push(`${desc(el)} | «${el.placeholder}»: ${Math.round(el.tagName === 'TEXTAREA' ? r.height : r.width)} > ${Math.round(el.tagName === 'TEXTAREA' ? innerH : innerW)}px`);
+    }
+  }
+
+  // 7. номери телефону й час у таймлайні — в один рядок
+  for (const el of document.querySelectorAll(opts.modal ? '#signup a[href^="tel:"]' : 'a[href^="tel:"]:not(#signup *),#schedule .pv-tl-row > span:first-child')) {
+    if (!visible(el) || !el.textContent.trim()) continue;
+    const tops = new Set();
+    const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let n = tw.nextNode(); n; n = tw.nextNode()) {
+      if (!n.textContent.trim()) continue;
+      const rg = document.createRange(); rg.selectNodeContents(n);
+      for (const r of rg.getClientRects()) if (r.width > 1) tops.add(Math.round(r.top));
+    }
+    if (tops.size > 1) out.wrap.push(`${desc(el)} | ${tops.size} рядки`);
+  }
   return out;
 }
 """
@@ -223,16 +257,17 @@ def run(args):
     out_dir.mkdir(parents=True, exist_ok=True)
     widths = [int(w) for w in args.widths.split(",")] if args.widths else list(WIDTHS)
     schemes = args.schemes.split(",")
+    zooms = [float(z) for z in args.zoom.split(",")]
     results = []
 
     with sync_playwright() as pw:
         for engine in args.engines.split(","):
             browser = getattr(pw, engine).launch()
-            for w in widths:
+            for w, zoom in [(w, z) for w in widths for z in zooms]:
                 h = WIDTHS.get(w, 900)
-                orients = [("portrait", w, h)]
-                if w <= PHONE_MAX:
-                    orients.append(("landscape", h, w))
+                orients = [("portrait", round(w / zoom), round(h / zoom))]
+                if w <= PHONE_MAX and not args.portrait_only:
+                    orients.append(("landscape", round(h / zoom), round(w / zoom)))
                 for orient, vw, vh in orients:
                     for scheme in schemes:
                         touch = w <= TOUCH_MAX
@@ -249,11 +284,11 @@ def run(args):
                         page.evaluate("document.fonts.ready")
                         page.wait_for_timeout(300)
                         page.evaluate(FREEZE_JS)
-                        name = f"{engine}-{w}-{orient}-{scheme}"
+                        name = f"{engine}-{w}-{orient}-{scheme}" + (f"-zoom{round(zoom * 100)}" if zoom != 1 else "")
                         if not args.no_shots:
                             page.screenshot(path=str(out_dir / f"{name}.png"), full_page=True)
                         res = page.evaluate(CHECK_JS, {"touch": touch, "modal": False})
-                        results.append({"engine": engine, "width": w, "viewport": f"{vw}×{vh}",
+                        results.append({"engine": engine, "width": w, "zoom": zoom, "viewport": f"{vw}×{vh}",
                                         "orient": orient, "scheme": scheme, "state": "page", **res})
 
                         if not args.no_modal and touch:
@@ -268,9 +303,12 @@ def run(args):
                                 m.scrollTop = m.scrollHeight;
                                 const sub = document.querySelector('#signup [type=submit]').getBoundingClientRect();
                                 const ok = sub.bottom <= window.innerHeight + 1 && sub.top >= 0;
+                                const x = document.querySelector('#signup [data-close-form]').getBoundingClientRect();
+                                const rg = document.createRange(); rg.selectNodeContents(document.querySelector('#signup-form > div:first-child'));
+                                const under = [...rg.getClientRects()].some(t => t.width > 1 && t.right > x.left - 2 && t.top < x.bottom && t.bottom > x.top);
                                 const res = {fits: r.top >= -1 && r.bottom <= window.innerHeight + 1,
                                              scrollable: m.scrollHeight > m.clientHeight,
-                                             submitReachable: ok, top: Math.round(r.top), bottom: Math.round(r.bottom)};
+                                             submitReachable: ok, under, top: Math.round(r.top), bottom: Math.round(r.bottom)};
                                 m.scrollTop = before;
                                 return res;
                             }""")
@@ -278,11 +316,13 @@ def run(args):
                             mres.pop("hscroll", None)
                             if not modal["fits"]:
                                 mres.setdefault("modal", []).append(f"модалка не влазить: top {modal['top']}, bottom {modal['bottom']}, екран {vh}")
+                            if modal["under"]:
+                                mres.setdefault("modal", []).append("заголовок модалки заходить під «×»")
                             if not modal["submitReachable"]:
                                 mres.setdefault("modal", []).append("кнопку «Надіслати» не видно навіть після прокрутки модалки")
                             if not args.no_shots:
                                 page.screenshot(path=str(out_dir / f"{name}-modal.png"))
-                            results.append({"engine": engine, "width": w, "viewport": f"{vw}×{vh}",
+                            results.append({"engine": engine, "width": w, "zoom": zoom, "viewport": f"{vw}×{vh}",
                                             "orient": orient, "scheme": scheme, "state": "modal",
                                             "hscroll": None, **mres})
                         ctx.close()
@@ -295,7 +335,8 @@ def run(args):
     # Згрупований звіт: одна проблема -> перелік конфігурацій, де вона є
     kinds = [("hscroll", "Горизонтальний скрол"), ("overflow", "Елементи за краєм екрана"),
              ("contrast", "Низький контраст"), ("targets", "Замалі кнопки/посилання (< 44×44)"),
-             ("inputs", "Поля вводу з шрифтом < 16px"), ("modal", "Модалка запису")]
+             ("inputs", "Поля вводу з шрифтом < 16px"), ("placeholder", "Обрізані плейсхолдери"),
+             ("wrap", "Телефон / час розірвано на кілька рядків"), ("modal", "Модалка запису")]
     lines = ["# Звіт перевірки адаптивності", ""]
     total = 0
     for key, title in kinds:
@@ -306,7 +347,7 @@ def run(args):
             items = [val] if isinstance(val, str) else (val or [])
             for it in items:
                 el, _, info = it.partition(" | ")
-                groups[el].append(f"{r['engine']} {r['width']} {r['orient']} {r['scheme']}{' (модалка)' if r['state'] == 'modal' else ''}")
+                groups[el].append(f"{r['engine']} {r['width']}{'' if r.get('zoom', 1) == 1 else ' @' + str(round(r['zoom'] * 100)) + '%'} {r['orient']} {r['scheme']}{' (модалка)' if r['state'] == 'modal' else ''}")
                 if info and info not in details[el]:
                     details[el].append(info)
         lines.append(f"## {title}: {len(groups)}")
@@ -328,6 +369,8 @@ if __name__ == "__main__":
     ap.add_argument("--widths", default="")
     ap.add_argument("--schemes", default="light,dark")
     ap.add_argument("--dpr", type=float, default=1)
+    ap.add_argument("--zoom", default="1", help="масштаб сторінки, напр. 1,1.15,1.25: CSS-ширина = ширина / масштаб")
+    ap.add_argument("--portrait-only", action="store_true")
     ap.add_argument("--no-shots", action="store_true")
     ap.add_argument("--no-modal", action="store_true")
     sys.exit(run(ap.parse_args()))
