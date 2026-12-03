@@ -187,6 +187,15 @@ html{scrollbar-gutter:stable}
 .pv-badge{padding:9px 12px !important;border-radius:16px !important}
 .pv-badge-time{font-size:18px !important}
 }
+/* Телефони: картка «Експерименти» з такою ж компактною плашкою, як інші (назва й іконка, без опису) */
+@media (max-width: 600px){
+.pv-tall .pv-glass{left:16px !important;right:auto !important;bottom:16px !important;max-width:calc(100% - 32px);box-sizing:border-box;flex-direction:row-reverse;justify-content:flex-start !important;gap:8px !important;padding:7px 16px 7px 7px !important;border-radius:999px !important}
+.pv-tall .pv-glass-desc{display:none}
+.pv-tall .pv-glass > span:first-child > span:first-child{font-size:15px !important}
+.pv-tall .pv-glass > span:last-child{width:26px !important;height:26px !important}
+.pv-tall .pv-glass > span:last-child > svg{width:14px;height:14px}
+}
+@media (max-width: 360px){.pv-media .pv-ph-dots{gap:4px;padding:5px 7px}}
 /* Модалка запису на вузьких екранах і зі збільшеним масштабом: більше місця полям, заголовок не під «×» */
 @media (max-width: 420px){
 #signup{padding-left:max(10px,env(safe-area-inset-left)) !important;padding-right:max(10px,env(safe-area-inset-right)) !important}
@@ -473,7 +482,7 @@ a{color:#8CC3EE}a:hover{color:#FFFFFF}
 <div class="pv-card pv-tilt pv-span2 pv-tall" style="position: relative; border-radius: 32px; overflow: hidden">
 <div class="pv-media" data-photo-slot="experiments" style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--fg-link, #1B5E96); font-weight: 600; font-size: 14px; background: var(--bg-blue2, #CFE5F4)">[Фото: експерименти]</div>
 <div class="pv-glass" style="position: absolute; left: 20px; right: 20px; bottom: 20px; background: var(--bg-glass, rgba(255,255,255,.94)); backdrop-filter: blur(10px); border-radius: 22px; padding: 18px 22px; display: flex; align-items: center; justify-content: space-between; gap: 16px">
-<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 22px; font-weight: 800">Експерименти</span><span style="color: var(--fg-muted, #3B5672); font-size: 15px">Кульки, бульбашки, вода й пісок: пояснюємо світ через досліди.</span></span>
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 22px; font-weight: 800">Експерименти</span><span class="pv-glass-desc" style="color: var(--fg-muted, #3B5672); font-size: 15px">Кульки, бульбашки, вода й пісок: пояснюємо світ через досліди.</span></span>
 <span style="flex: 0 0 auto; width: 48px; height: 48px; border-radius: 50%; background: #F2A03D; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0F2B46" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"></path></svg></span>
 </div>
 </div>
@@ -876,10 +885,13 @@ a{color:#8CC3EE}a:hover{color:#FFFFFF}
   var hosts=document.querySelectorAll('[data-photo-slot]');
   if(!hosts.length||!window.fetch)return;
   var CHEV='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>';
+  // Кадрування: що лишити в кадрі, коли фото обрізається під картку. За замовчуванням — верх (обличчя) і центр
+  var FY={'верх':20,'центр':50,'низ':80,top:20,center:50,bottom:80},FX={'ліворуч':20,'центр':50,'праворуч':80,left:20,center:50,right:80};
+  function focus(v,map,def){v=String(v==null?'':v).trim().toLowerCase();if(v in map)return map[v];var n=parseFloat(v);return isFinite(n)&&n>=0&&n<=100?n:def;}
   function path(p){p=String(p||'').trim();if(!p)return '';if(/^([a-z]+:)?\/\//i.test(p))return p;return p.replace(/^\/+/,'');}
   function build(host,slot){
     var list=[];
-    (slot.photos||[]).forEach(function(f){var src=path(f&&f.src);if(src)list.push({src:src,alt:String((f&&f.alt)||'').trim()});});
+    (slot.photos||[]).forEach(function(f){var src=path(f&&f.src);if(src)list.push({src:src,alt:String((f&&f.alt)||'').trim(),pos:focus(f.focusX,FX,50)+'% '+focus(f.focusY,FY,20)+'%'});});
     if(!list.length)return;
     var n=list.length,cap=slot.caption||'',orig=Array.prototype.slice.call(host.childNodes),media=host.classList.contains('pv-media');
     var box=document.createElement('div');box.className='pv-ph';
@@ -892,7 +904,7 @@ a{color:#8CC3EE}a:hover{color:#FFFFFF}
     }
     list.forEach(function(f,i){
       var im=document.createElement('img');
-      im.loading='lazy';im.decoding='async';im.draggable=false;
+      im.loading='lazy';im.decoding='async';im.draggable=false;im.style.objectPosition=f.pos;
       im.alt=f.alt||(n>1?cap+', фото '+(i+1)+' з '+n:cap);
       im.addEventListener('error',function(){im.style.visibility='hidden';if(++bad===n)restore();});
       im.src=f.src;holder.appendChild(im);
@@ -911,7 +923,7 @@ a{color:#8CC3EE}a:hover{color:#FFFFFF}
       var card=host.parentNode,place=function(){
         var h=card.clientHeight,w=card.clientWidth,st=dots.style;if(!h||plate.offsetParent!==card)return;
         var pr=plate.offsetLeft+plate.offsetWidth,gap=plate.offsetLeft;
-        if(plate.offsetWidth<w*.7&&pr+12<w-gap-dots.offsetWidth){st.right=gap+'px';st.bottom=(h-plate.offsetTop-plate.offsetHeight+Math.round((plate.offsetHeight-dots.offsetHeight)/2))+'px';}
+        if(plate.offsetWidth<w*.7&&pr+8<=w-gap-dots.offsetWidth){st.right=gap+'px';st.bottom=(h-plate.offsetTop-plate.offsetHeight+Math.round((plate.offsetHeight-dots.offsetHeight)/2))+'px';}
         else{st.right=(w-pr)+'px';st.bottom=(h-plate.offsetTop+10)+'px';}
       };
       place();

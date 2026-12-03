@@ -52,3 +52,23 @@ content:
                 label: Опис фото для незрячих
                 type: string
                 description: Що на фото, одним реченням. Наприклад, «Діти пускають мильні бульбашки у дворі».
+              - name: focusY
+                label: Що показувати по вертикалі
+                type: select
+                default: верх
+                description: Якщо на сайті обрізало голови, виберіть Верх.
+                options:
+                  values:
+                    - { value: верх, label: Верх }
+                    - { value: центр, label: Центр }
+                    - { value: низ, label: Низ }
+              - name: focusX
+                label: Що показувати по горизонталі
+                type: select
+                default: центр
+                description: Якщо людина з краю фото і її обрізало, виберіть її бік.
+                options:
+                  values:
+                    - { value: ліворуч, label: Ліворуч }
+                    - { value: центр, label: Центр }
+                    - { value: праворуч, label: Праворуч }
