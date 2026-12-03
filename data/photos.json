@@ -30,7 +30,7 @@
       "photos": [
         {
           "src": "/assets/photos/img-4281.jpg",
-          "focusY": "центр",
+          "focusY": "низ",
           "focusX": "центр"
         }
       ]
@@ -67,7 +67,7 @@
       "photos": [
         {
           "src": "/assets/photos/img-4283.jpg",
-          "focusY": "центр",
+          "focusY": "верх",
           "focusX": "центр"
         }
       ]
