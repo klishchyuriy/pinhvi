@@ -1,0 +1,54 @@
+# Pages CMS (https://pagescms.org/docs): адміністратори міняють фото на сайті без коду.
+# Блоки прив'язані до розмітки index.html (атрибут data-photo-slot), тому їх не можна
+# додати чи видалити — лише міняти фото всередині. Шлях у JSON сайт читає як відносний.
+media:
+  - name: photos
+    label: Фото сайту
+    input: assets/photos
+    output: /assets/photos
+    categories: [image]
+    rename: safe
+
+content:
+  - name: photos
+    label: Фото на сайті
+    type: file
+    path: data/photos.json
+    fields:
+      - name: slots
+        label: Блоки
+        type: object
+        list:
+          min: 13
+          max: 13
+          collapsible:
+            collapsed: true
+            summary: '{caption}'
+        fields:
+          - name: id
+            label: Блок
+            type: string
+            readonly: true
+          - name: caption
+            label: Підпис
+            type: string
+            readonly: true
+            description: Назва блоку на сайті. Якщо в фото немає опису, незрячі почують цей підпис.
+          - name: photos
+            label: Фото
+            type: object
+            list:
+              collapsible:
+                summary: '{index}. {alt}'
+            description: Одне фото — показується звичайно. Кілька — карусель, яку гортають пальцем. Порядок міняється перетягуванням.
+            fields:
+              - name: src
+                label: Фото
+                type: image
+                required: true
+                options:
+                  media: photos
+              - name: alt
+                label: Опис фото для незрячих
+                type: string
+                description: Що на фото, одним реченням. Наприклад, «Діти пускають мильні бульбашки у дворі».

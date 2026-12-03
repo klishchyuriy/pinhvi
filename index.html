@@ -208,6 +208,32 @@ html{scrollbar-gutter:stable}
 a[href^="tel:"]{white-space:nowrap}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 input,select,textarea,button{font-size:max(16px,1em)}
+/* Фото з data/photos.json (редагуються через Pages CMS): одне фото або карусель як в Instagram на scroll-snap */
+.pv-ph{position:absolute;inset:0;overflow:hidden;border-radius:inherit}
+.pv-ph-host{position:relative;overflow:hidden}
+.pv-ph img{display:block;width:100%;height:100%;object-fit:cover;object-position:center;-webkit-user-drag:none;user-select:none}
+.pv-ph-track{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.pv-ph-track::-webkit-scrollbar{display:none}
+.pv-ph-track > img{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always}
+.pv-ph-track:focus{outline:none}
+.pv-ph-track:focus-visible{outline:3px solid #F2A03D;outline-offset:-3px;border-radius:inherit}
+.pv-ph-dots{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:2;display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:999px;background:rgba(15,43,70,.55);pointer-events:none;transition:bottom .2s ease}
+.pv-ph-dots > span{flex:0 0 auto;width:6px;height:6px;border-radius:50%;background:#F2A03D;opacity:.45;transition:opacity .35s ease,transform .35s cubic-bezier(.16,1,.3,1)}
+.pv-ph-dots > span.pv-on{opacity:1;transform:scale(1.4)}
+/* в аватарках команди — дрібніші */
+.pv-ph-host .pv-ph-dots{bottom:7px;gap:4px;padding:3px 6px}
+.pv-ph-host .pv-ph-dots > span{width:5px;height:5px}
+.pv-ph-nav{display:none;position:absolute;top:50%;z-index:2;width:40px;height:40px;margin-top:-20px;border:0;padding:0;border-radius:50%;background:rgba(255,255,255,.92);color:#0F2B46;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 18px -8px rgba(15,43,70,.6);opacity:0;transition:opacity .25s ease,transform .25s ease}
+.pv-ph-prev{left:12px}.pv-ph-next{right:12px}
+.pv-ph-host .pv-ph-nav{width:26px;height:26px;margin-top:-13px}
+.pv-ph-host .pv-ph-prev{left:3px}.pv-ph-host .pv-ph-next{right:3px}
+.pv-ph-nav:focus{outline:none}
+.pv-ph-nav:focus-visible{opacity:1;box-shadow:0 0 0 3px #F2A03D}
+@media (hover: hover) and (pointer: fine){
+.pv-ph-nav{display:flex}
+.pv-ph:hover .pv-ph-nav{opacity:1}
+.pv-ph-nav:hover{transform:scale(1.08)}
+}
 
 /* Нічний режим: вмикається автоматично за налаштуваннями телефона/ноутбука */
 @media (prefers-color-scheme: dark){
@@ -231,6 +257,10 @@ a{color:#8CC3EE}a:hover{color:#FFFFFF}
 /* темно-сині кнопки й плашки не зливаються з темними картками */
 .pv-btn-navy{background:#24507A !important}
 .pv-edge{box-shadow:inset 0 0 0 1.5px #3A6283 !important}
+/* фото трохи приглушені, щоб не сліпили на темній сторінці */
+.pv-ph img{filter:brightness(.9) contrast(1.04)}
+.pv-ph-dots{background:rgba(5,15,26,.5)}
+.pv-ph-nav{background:rgba(17,39,60,.92);color:#EAF3FB;box-shadow:0 6px 18px -8px rgba(0,0,0,.8)}
 }
 </style>
 <script>
@@ -437,30 +467,30 @@ a{color:#8CC3EE}a:hover{color:#FFFFFF}
 </div>
 <div class="pv-bento">
 <div class="pv-card pv-tilt pv-span2 pv-tall" style="position: relative; border-radius: 32px; overflow: hidden">
-<div class="pv-media" style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--fg-link, #1B5E96); font-weight: 600; font-size: 14px; background: var(--bg-blue2, #CFE5F4)">[Фото: експерименти]</div>
+<div class="pv-media" data-photo-slot="experiments" style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--fg-link, #1B5E96); font-weight: 600; font-size: 14px; background: var(--bg-blue2, #CFE5F4)">[Фото: експерименти]</div>
 <div class="pv-glass" style="position: absolute; left: 20px; right: 20px; bottom: 20px; background: var(--bg-glass, rgba(255,255,255,.94)); backdrop-filter: blur(10px); border-radius: 22px; padding: 18px 22px; display: flex; align-items: center; justify-content: space-between; gap: 16px">
 <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 22px; font-weight: 800">Експерименти</span><span style="color: var(--fg-muted, #3B5672); font-size: 15px">Кульки, бульбашки, вода й пісок: пояснюємо світ через досліди.</span></span>
 <span style="flex: 0 0 auto; width: 48px; height: 48px; border-radius: 50%; background: #F2A03D; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0F2B46" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"></path></svg></span>
 </div>
 </div>
 <div class="pv-card pv-tilt" style="position: relative; border-radius: 32px; overflow: hidden">
-<div class="pv-media" style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--fg-brown, #8A4E0B); font-weight: 600; font-size: 14px; background: var(--bg-peach, #FCE3C4)">[Фото: обід у садочку]</div>
+<div class="pv-media" data-photo-slot="healthy-food" style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--fg-brown, #8A4E0B); font-weight: 600; font-size: 14px; background: var(--bg-peach, #FCE3C4)">[Фото: обід у садочку]</div>
 <span style="position: absolute; left: 16px; bottom: 16px; background: var(--bg-card, #FFFFFF); border-radius: 999px; padding: 8px 16px 8px 14px; font-weight: 800; font-size: 15px; display: inline-flex; align-items: center; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto; stroke: var(--ic-brown, #9A560C)"><path d="M4 3v8a3 3 0 0 0 3 3v7M7 3v6M10 3v8a3 3 0 0 1-3 3"></path><path d="M17 21V3c-2 1-3.5 4-3.5 8 0 2 1 3 3.5 3"></path></svg>Здорове харчування</span>
 </div>
 <div class="pv-card pv-tilt" style="position: relative; border-radius: 32px; overflow: hidden">
-<div class="pv-media" style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--fg-link, #1B5E96); font-weight: 600; font-size: 14px; background: var(--bg-blue, #DDEEF9)">[Фото: кулінарія]</div>
+<div class="pv-media" data-photo-slot="cooking" style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--fg-link, #1B5E96); font-weight: 600; font-size: 14px; background: var(--bg-blue, #DDEEF9)">[Фото: кулінарія]</div>
 <span style="position: absolute; left: 16px; bottom: 16px; background: var(--bg-card, #FFFFFF); border-radius: 999px; padding: 8px 16px 8px 14px; font-weight: 800; font-size: 15px; display: inline-flex; align-items: center; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto; stroke: var(--ic-blue, #1B5E96)"><path d="M2 12h20"></path><path d="M20 12v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8"></path><path d="M4 8l16-4"></path><path d="M8.9 6.8l-.5-1.8a2 2 0 0 1 1.5-2.4l1.9-.5a2 2 0 0 1 2.4 1.5l.5 1.8"></path></svg>Готуємо самі</span>
 </div>
 <div class="pv-card pv-tilt" style="position: relative; border-radius: 32px; overflow: hidden">
-<div class="pv-media" style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--fg-link, #1B5E96); font-weight: 600; font-size: 14px; background: var(--bg-blue, #DDEEF9)">[Фото: сенсорні ігри]</div>
+<div class="pv-media" data-photo-slot="sensory" style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--fg-link, #1B5E96); font-weight: 600; font-size: 14px; background: var(--bg-blue, #DDEEF9)">[Фото: сенсорні ігри]</div>
 <span style="position: absolute; left: 16px; bottom: 16px; background: var(--bg-card, #FFFFFF); border-radius: 999px; padding: 8px 16px 8px 14px; font-weight: 800; font-size: 15px; display: inline-flex; align-items: center; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto; stroke: var(--ic-blue, #1B5E96)"><path d="M18 11V6a2 2 0 0 0-4 0"></path><path d="M14 10V4a2 2 0 0 0-4 0v2"></path><path d="M10 10.5V6a2 2 0 0 0-4 0v8"></path><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-6-2.3l-3.6-3.6a2 2 0 0 1 2.8-2.8L7 15"></path></svg>Сенсорика</span>
 </div>
 <div class="pv-card pv-tilt" style="position: relative; border-radius: 32px; overflow: hidden">
-<div class="pv-media" style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--fg-brown, #8A4E0B); font-weight: 600; font-size: 14px; background: var(--bg-peach, #FCE3C4)">[Фото: літній табір]</div>
+<div class="pv-media" data-photo-slot="summer-camp" style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--fg-brown, #8A4E0B); font-weight: 600; font-size: 14px; background: var(--bg-peach, #FCE3C4)">[Фото: літній табір]</div>
 <span style="position: absolute; left: 16px; bottom: 16px; background: var(--bg-card, #FFFFFF); border-radius: 999px; padding: 8px 16px 8px 14px; font-weight: 800; font-size: 15px; display: inline-flex; align-items: center; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto; stroke: var(--ic-brown, #9A560C)"><path d="M3.5 21L14 3"></path><path d="M20.5 21L10 3"></path><path d="M15.5 21L12 15l-3.5 6"></path><path d="M2 21h20"></path></svg>Літній табір</span>
 </div>
 <div class="pv-card pv-tilt pv-span2" style="position: relative; border-radius: 32px; overflow: hidden">
-<div class="pv-media" style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--fg-brown, #8A4E0B); font-weight: 600; font-size: 14px; background: var(--bg-peach, #FCE3C4)">[Фото: свята у вишиванках]</div>
+<div class="pv-media" data-photo-slot="holidays" style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--fg-brown, #8A4E0B); font-weight: 600; font-size: 14px; background: var(--bg-peach, #FCE3C4)">[Фото: свята у вишиванках]</div>
 <span style="position: absolute; left: 16px; bottom: 16px; background: var(--bg-card, #FFFFFF); border-radius: 999px; padding: 8px 16px 8px 14px; font-weight: 800; font-size: 15px; display: inline-flex; align-items: center; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto; stroke: var(--ic-brown, #9A560C)"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.9l-5.3 2.5 1.2-6-4.5-4.1 6-.7z"></path></svg>Свята і традиції</span>
 </div>
 <a href="https://www.instagram.com/pinhvi.ua/" class="pv-card pv-tilt pv-span2" style="position: relative; border-radius: 32px; overflow: hidden; background: var(--bg-navy, #0F2B46); color: #FFFFFF; text-decoration: none; padding: 28px 30px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px">
@@ -483,7 +513,7 @@ a{color:#8CC3EE}a:hover{color:#FFFFFF}
 <div class="pv-card pv-tilt" style="background: var(--bg-card, #FFFFFF); border-radius: 32px; padding: 34px 30px; display: flex; flex-direction: column; gap: 20px; border: 1px solid var(--bd-soft, rgba(15,43,70,.06))">
 <div style="position: relative; width: 96px; height: 96px; flex: 0 0 auto">
 <svg class="pv-orbit" aria-hidden="true" viewBox="0 0 100 100" style="position: absolute; inset: -8px; width: calc(100% + 16px); height: calc(100% + 16px)"><circle cx="50" cy="50" r="48" fill="none" stroke="#F2A03D" stroke-width="1.2" stroke-dasharray="2 5" stroke-linecap="round"></circle><circle cx="50" cy="2" r="3" fill="#F2A03D"></circle></svg>
-<div style="width: 100%; height: 100%; border-radius: 50%; background: var(--bg-navy, #0F2B46); color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-family: 'Comfortaa', sans-serif; font-weight: 700; font-size: 32px">ІМ</div>
+<div data-photo-slot="team-iryna-mostova" style="width: 100%; height: 100%; border-radius: 50%; background: var(--bg-navy, #0F2B46); color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-family: 'Comfortaa', sans-serif; font-weight: 700; font-size: 32px">ІМ</div>
 </div>
 <div style="display: flex; flex-direction: column; gap: 4px"><h3 style="margin: 0; font-family: 'Comfortaa', sans-serif; font-size: 26px; font-weight: 700; line-height: 1.15">Ірина Мостова</h3><span style="color: var(--fg-link, #1B5E96); font-weight: 700; font-size: 15px">Власниця та директорка</span></div>
 <p style="margin: 0; color: var(--fg-muted, #3B5672)">Створила «Пінгві» і дбає, щоб кожен день у садочку був безпечним, теплим і цікавим.</p>
@@ -492,7 +522,7 @@ a{color:#8CC3EE}a:hover{color:#FFFFFF}
 <div class="pv-card pv-tilt" style="background: var(--bg-card, #FFFFFF); border-radius: 32px; padding: 34px 30px; display: flex; flex-direction: column; gap: 20px; border: 1px solid var(--bd-soft, rgba(15,43,70,.06))">
 <div style="position: relative; width: 96px; height: 96px; flex: 0 0 auto">
 <svg class="pv-orbit" aria-hidden="true" viewBox="0 0 100 100" style="position: absolute; inset: -8px; width: calc(100% + 16px); height: calc(100% + 16px)"><circle cx="50" cy="50" r="48" fill="none" style="stroke: var(--ic-blue, #1B5E96)" stroke-width="1.2" stroke-dasharray="2 5" stroke-linecap="round"></circle><circle cx="50" cy="2" r="3" style="fill: var(--ic-blue, #1B5E96)"></circle></svg>
-<div style="width: 100%; height: 100%; border-radius: 50%; background: var(--bg-blue, #DDEEF9); color: var(--fg-link, #1B5E96); display: flex; align-items: center; justify-content: center; font-family: 'Comfortaa', sans-serif; font-weight: 700; font-size: 32px">ВВ</div>
+<div data-photo-slot="team-viktoriia-vitvitska" style="width: 100%; height: 100%; border-radius: 50%; background: var(--bg-blue, #DDEEF9); color: var(--fg-link, #1B5E96); display: flex; align-items: center; justify-content: center; font-family: 'Comfortaa', sans-serif; font-weight: 700; font-size: 32px">ВВ</div>
 </div>
 <div style="display: flex; flex-direction: column; gap: 4px"><h3 style="margin: 0; font-family: 'Comfortaa', sans-serif; font-size: 26px; font-weight: 700; line-height: 1.15">Вікторія Вітвіцька</h3><span style="color: var(--fg-link, #1B5E96); font-weight: 700; font-size: 15px">Вихователька молодшої групи</span></div>
 <p style="margin: 0; color: var(--fg-muted, #3B5672)">Супроводжує малюків у їхній перший досвід садочка: м’яка адаптація, ігри, музика й кулінарія.</p>
@@ -501,7 +531,7 @@ a{color:#8CC3EE}a:hover{color:#FFFFFF}
 <div class="pv-card pv-tilt" style="background: var(--bg-card, #FFFFFF); border-radius: 32px; padding: 34px 30px; display: flex; flex-direction: column; gap: 20px; border: 1px solid var(--bd-soft, rgba(15,43,70,.06))">
 <div style="position: relative; width: 96px; height: 96px; flex: 0 0 auto">
 <svg class="pv-orbit" aria-hidden="true" viewBox="0 0 100 100" style="position: absolute; inset: -8px; width: calc(100% + 16px); height: calc(100% + 16px)"><circle cx="50" cy="50" r="48" fill="none" stroke="#E58C24" stroke-width="1.2" stroke-dasharray="2 5" stroke-linecap="round"></circle><circle cx="50" cy="2" r="3" fill="#E58C24"></circle></svg>
-<div style="width: 100%; height: 100%; border-radius: 50%; background: var(--bg-peach, #FCE3C4); color: var(--fg-brown, #8A4E0B); display: flex; align-items: center; justify-content: center; font-family: 'Comfortaa', sans-serif; font-weight: 700; font-size: 32px">ВГ</div>
+<div data-photo-slot="team-viktoriia-hurniak" style="width: 100%; height: 100%; border-radius: 50%; background: var(--bg-peach, #FCE3C4); color: var(--fg-brown, #8A4E0B); display: flex; align-items: center; justify-content: center; font-family: 'Comfortaa', sans-serif; font-weight: 700; font-size: 32px">ВГ</div>
 </div>
 <div style="display: flex; flex-direction: column; gap: 4px"><h3 style="margin: 0; font-family: 'Comfortaa', sans-serif; font-size: 26px; font-weight: 700; line-height: 1.15">Вікторія Гурняк</h3><span style="color: var(--fg-link, #1B5E96); font-weight: 700; font-size: 15px">Вихователька старшої групи</span></div>
 <p style="margin: 0; color: var(--fg-muted, #3B5672)">Готує старших до школи через гру: дошкільна підготовка, творчість і кулінарія.</p>
@@ -510,7 +540,7 @@ a{color:#8CC3EE}a:hover{color:#FFFFFF}
 <div class="pv-card pv-tilt" style="background: var(--bg-card, #FFFFFF); border-radius: 32px; padding: 34px 30px; display: flex; flex-direction: column; gap: 20px; border: 1px solid var(--bd-soft, rgba(15,43,70,.06))">
 <div style="position: relative; width: 96px; height: 96px; flex: 0 0 auto">
 <svg class="pv-orbit" aria-hidden="true" viewBox="0 0 100 100" style="position: absolute; inset: -8px; width: calc(100% + 16px); height: calc(100% + 16px)"><circle cx="50" cy="50" r="48" fill="none" style="stroke: var(--ic-blue, #1B5E96)" stroke-width="1.2" stroke-dasharray="2 5" stroke-linecap="round"></circle><circle cx="50" cy="2" r="3" style="fill: var(--ic-blue, #1B5E96)"></circle></svg>
-<div style="width: 100%; height: 100%; border-radius: 50%; background: var(--bg-blue, #DDEEF9); display: flex; align-items: center; justify-content: center"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" style="stroke: var(--ic-blue, #1B5E96)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"></path></svg></div>
+<div data-photo-slot="team-yevheniia-stanovska" style="width: 100%; height: 100%; border-radius: 50%; background: var(--bg-blue, #DDEEF9); display: flex; align-items: center; justify-content: center"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" style="stroke: var(--ic-blue, #1B5E96)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"></path></svg></div>
 </div>
 <div style="display: flex; flex-direction: column; gap: 4px"><h3 style="margin: 0; font-family: 'Comfortaa', sans-serif; font-size: 24px; font-weight: 700; line-height: 1.15">Євгенія Становська</h3><span style="color: var(--fg-link, #1B5E96); font-weight: 700; font-size: 15px">Англійська · обидві групи</span></div>
 <p style="margin: 0; color: var(--fg-muted, #3B5672)">Англійська через пісні, ігри й щоденні ситуації.</p>
@@ -519,7 +549,7 @@ a{color:#8CC3EE}a:hover{color:#FFFFFF}
 <div class="pv-card pv-tilt" style="background: var(--bg-card, #FFFFFF); border-radius: 32px; padding: 34px 30px; display: flex; flex-direction: column; gap: 20px; border: 1px solid var(--bd-soft, rgba(15,43,70,.06))">
 <div style="position: relative; width: 96px; height: 96px; flex: 0 0 auto">
 <svg class="pv-orbit" aria-hidden="true" viewBox="0 0 100 100" style="position: absolute; inset: -8px; width: calc(100% + 16px); height: calc(100% + 16px)"><circle cx="50" cy="50" r="48" fill="none" stroke="#E58C24" stroke-width="1.2" stroke-dasharray="2 5" stroke-linecap="round"></circle><circle cx="50" cy="2" r="3" fill="#E58C24"></circle></svg>
-<div style="width: 100%; height: 100%; border-radius: 50%; background: var(--bg-peach, #FCE3C4); display: flex; align-items: center; justify-content: center"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" style="stroke: var(--ic-brown, #9A560C)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg></div>
+<div data-photo-slot="team-svitlana-radkevych" style="width: 100%; height: 100%; border-radius: 50%; background: var(--bg-peach, #FCE3C4); display: flex; align-items: center; justify-content: center"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" style="stroke: var(--ic-brown, #9A560C)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg></div>
 </div>
 <div style="display: flex; flex-direction: column; gap: 4px"><h3 style="margin: 0; font-family: 'Comfortaa', sans-serif; font-size: 24px; font-weight: 700; line-height: 1.15">Світлана Радкевич</h3><span style="color: var(--fg-link, #1B5E96); font-weight: 700; font-size: 15px">Музика · обидві групи</span></div>
 <p style="margin: 0; color: var(--fg-muted, #3B5672)">Співи, ритм, танці та підготовка до свят.</p>
@@ -528,7 +558,7 @@ a{color:#8CC3EE}a:hover{color:#FFFFFF}
 <div class="pv-card pv-tilt" style="background: var(--bg-card, #FFFFFF); border-radius: 32px; padding: 34px 30px; display: flex; flex-direction: column; gap: 20px; border: 1px solid var(--bd-soft, rgba(15,43,70,.06))">
 <div style="position: relative; width: 96px; height: 96px; flex: 0 0 auto">
 <svg class="pv-orbit" aria-hidden="true" viewBox="0 0 100 100" style="position: absolute; inset: -8px; width: calc(100% + 16px); height: calc(100% + 16px)"><circle cx="50" cy="50" r="48" fill="none" stroke="#F2A03D" stroke-width="1.2" stroke-dasharray="2 5" stroke-linecap="round"></circle><circle cx="50" cy="2" r="3" fill="#F2A03D"></circle></svg>
-<div style="width: 100%; height: 100%; border-radius: 50%; background: var(--bg-navy, #0F2B46); display: flex; align-items: center; justify-content: center"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#F2A03D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"></path><path d="M7.5 15h9"></path></svg></div>
+<div data-photo-slot="team-yurii-klishch" style="width: 100%; height: 100%; border-radius: 50%; background: var(--bg-navy, #0F2B46); display: flex; align-items: center; justify-content: center"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#F2A03D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"></path><path d="M7.5 15h9"></path></svg></div>
 </div>
 <div style="display: flex; flex-direction: column; gap: 4px"><h3 style="margin: 0; font-family: 'Comfortaa', sans-serif; font-size: 24px; font-weight: 700; line-height: 1.15">Юрій Кліщ</h3><span style="color: var(--fg-link, #1B5E96); font-weight: 700; font-size: 15px">Експерименти й шахи · старша група</span></div>
 <p style="margin: 0; color: var(--fg-muted, #3B5672)">Досліди, логіка і шахи для майбутніх школярів.</p>
@@ -537,7 +567,7 @@ a{color:#8CC3EE}a:hover{color:#FFFFFF}
 <div class="pv-card pv-tilt" style="background: var(--bg-card, #FFFFFF); border-radius: 32px; padding: 34px 30px; display: flex; flex-direction: column; gap: 20px; border: 1px solid var(--bd-soft, rgba(15,43,70,.06))">
 <div style="position: relative; width: 96px; height: 96px; flex: 0 0 auto">
 <svg class="pv-orbit" aria-hidden="true" viewBox="0 0 100 100" style="position: absolute; inset: -8px; width: calc(100% + 16px); height: calc(100% + 16px)"><circle cx="50" cy="50" r="48" fill="none" stroke="#F2A03D" stroke-width="1.2" stroke-dasharray="2 5" stroke-linecap="round"></circle><circle cx="50" cy="2" r="3" fill="#F2A03D"></circle></svg>
-<div style="width: 100%; height: 100%; border-radius: 50%; background: var(--bg-blue, #DDEEF9); color: var(--fg-link, #1B5E96); display: flex; align-items: center; justify-content: center; font-family: 'Comfortaa', sans-serif; font-weight: 700; font-size: 32px">ЛК</div>
+<div data-photo-slot="team-lidiia-kravchenko" style="width: 100%; height: 100%; border-radius: 50%; background: var(--bg-blue, #DDEEF9); color: var(--fg-link, #1B5E96); display: flex; align-items: center; justify-content: center; font-family: 'Comfortaa', sans-serif; font-weight: 700; font-size: 32px">ЛК</div>
 </div>
 <div style="display: flex; flex-direction: column; gap: 4px"><h3 style="margin: 0; font-family: 'Comfortaa', sans-serif; font-size: 26px; font-weight: 700; line-height: 1.15">Лідія Кравченко</h3><span style="color: var(--fg-link, #1B5E96); font-weight: 700; font-size: 15px">Помічниця вихователя · обидві групи</span></div>
 <p style="margin: 0; color: var(--fg-muted, #3B5672)">Дбає про чистоту й затишок у групах і допомагає малечі під час прийомів їжі.</p>
@@ -834,6 +864,75 @@ a{color:#8CC3EE}a:hover{color:#FFFFFF}
       .then(sent,failed)
       .then(function(){clearTimeout(timer);busy=false;btn.disabled=false;btn.removeAttribute('aria-busy');label.textContent=idle;});
   });
+})();
+</script>
+<script>
+/* Фото з data/photos.json. Немає фото — лишається заглушка з HTML; одне — просто фото; кілька — карусель */
+(function(){
+  var hosts=document.querySelectorAll('[data-photo-slot]');
+  if(!hosts.length||!window.fetch)return;
+  var CHEV='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>';
+  function path(p){p=String(p||'').trim();if(!p)return '';if(/^([a-z]+:)?\/\//i.test(p))return p;return p.replace(/^\/+/,'');}
+  function build(host,slot){
+    var list=[];
+    (slot.photos||[]).forEach(function(f){var src=path(f&&f.src);if(src)list.push({src:src,alt:String((f&&f.alt)||'').trim()});});
+    if(!list.length)return;
+    var n=list.length,cap=slot.caption||'',orig=Array.prototype.slice.call(host.childNodes),media=host.classList.contains('pv-media');
+    var box=document.createElement('div');box.className='pv-ph';
+    var holder=box,dots=null,bad=0;
+    function restore(){if(box.parentNode)box.parentNode.removeChild(box);if(dots&&dots.parentNode)dots.parentNode.removeChild(dots);host.classList.remove('pv-ph-host');orig.forEach(function(c){host.appendChild(c);});}
+    if(n>1){
+      holder=document.createElement('div');holder.className='pv-ph-track';holder.tabIndex=0;
+      holder.setAttribute('role','region');holder.setAttribute('aria-roledescription','карусель');holder.setAttribute('aria-label',cap);
+      box.appendChild(holder);
+    }
+    list.forEach(function(f,i){
+      var im=document.createElement('img');
+      im.loading='lazy';im.decoding='async';im.draggable=false;
+      im.alt=f.alt||(n>1?cap+', фото '+(i+1)+' з '+n:cap);
+      im.addEventListener('error',function(){im.style.visibility='hidden';if(++bad===n)restore();});
+      im.src=f.src;holder.appendChild(im);
+    });
+    orig.forEach(function(c){host.removeChild(c);});
+    if(!media)host.classList.add('pv-ph-host');
+    host.appendChild(box);
+    if(n<2)return;
+    dots=document.createElement('div');dots.className='pv-ph-dots';dots.setAttribute('aria-hidden','true');
+    for(var i=0;i<n;i++)dots.appendChild(document.createElement('span'));
+    box.appendChild(dots);
+    // у картках «Наш день» крапки стоять по центру над плашкою з підписом, хоч би якої висоти вона була
+    var plate=media&&host.nextElementSibling;
+    if(plate){
+      var card=host.parentNode,place=function(){var h=card.clientHeight;if(h&&plate.offsetParent===card)dots.style.bottom=(h-plate.offsetTop+10)+'px';};
+      place();
+      if(window.ResizeObserver){var ro=new ResizeObserver(place);ro.observe(plate);ro.observe(box);}else window.addEventListener('resize',place);
+    }
+    function nav(cls,label,dir){
+      var b=document.createElement('button');b.type='button';b.className='pv-ph-nav '+cls;b.setAttribute('aria-label',label);b.innerHTML=CHEV;
+      if(dir>0)b.firstChild.style.transform='scaleX(-1)';
+      b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();go(cur+dir);});
+      box.appendChild(b);return b;
+    }
+    var prev=nav('pv-ph-prev','Попереднє фото',-1),next=nav('pv-ph-next','Наступне фото',1),cur=-1,raf=0;
+    function go(i){i=Math.max(0,Math.min(n-1,i));holder.scrollTo({left:i*holder.clientWidth,behavior:'smooth'});}
+    function sync(){
+      raf=0;var w=holder.clientWidth||1,i=Math.max(0,Math.min(n-1,Math.round(holder.scrollLeft/w)));
+      if(i===cur)return;cur=i;
+      for(var k=0;k<n;k++)dots.children[k].classList.toggle('pv-on',k===i);
+      prev.hidden=i===0;next.hidden=i===n-1;
+    }
+    holder.addEventListener('scroll',function(){if(!raf)raf=requestAnimationFrame(sync);},{passive:true});
+    holder.addEventListener('keydown',function(e){
+      if(e.key==='ArrowLeft'){e.preventDefault();go(cur-1);}
+      else if(e.key==='ArrowRight'){e.preventDefault();go(cur+1);}
+    });
+    sync();
+  }
+  fetch('data/photos.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).then(function(d){
+    if(!d||!d.slots)return;
+    var by={};d.slots.forEach(function(s){if(s&&s.id)by[s.id]=s;});
+    hosts.forEach(function(h){var s=by[h.getAttribute('data-photo-slot')];if(s)build(h,s);});
+  }).catch(function(){});
 })();
 </script>
 </body>

@@ -1,0 +1,69 @@
+{
+  "slots": [
+    {
+      "id": "experiments",
+      "caption": "Експерименти",
+      "photos": []
+    },
+    {
+      "id": "healthy-food",
+      "caption": "Здорове харчування",
+      "photos": []
+    },
+    {
+      "id": "cooking",
+      "caption": "Готуємо самі",
+      "photos": []
+    },
+    {
+      "id": "sensory",
+      "caption": "Сенсорика",
+      "photos": []
+    },
+    {
+      "id": "summer-camp",
+      "caption": "Літній табір",
+      "photos": []
+    },
+    {
+      "id": "holidays",
+      "caption": "Свята і традиції",
+      "photos": []
+    },
+    {
+      "id": "team-iryna-mostova",
+      "caption": "Ірина Мостова",
+      "photos": []
+    },
+    {
+      "id": "team-viktoriia-vitvitska",
+      "caption": "Вікторія Вітвіцька",
+      "photos": []
+    },
+    {
+      "id": "team-viktoriia-hurniak",
+      "caption": "Вікторія Гурняк",
+      "photos": []
+    },
+    {
+      "id": "team-yevheniia-stanovska",
+      "caption": "Євгенія Становська",
+      "photos": []
+    },
+    {
+      "id": "team-svitlana-radkevych",
+      "caption": "Світлана Радкевич",
+      "photos": []
+    },
+    {
+      "id": "team-yurii-klishch",
+      "caption": "Юрій Кліщ",
+      "photos": []
+    },
+    {
+      "id": "team-lidiia-kravchenko",
+      "caption": "Лідія Кравченко",
+      "photos": []
+    }
+  ]
+}

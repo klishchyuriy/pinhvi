@@ -14,7 +14,7 @@ Landing page for the private kindergarten «Пінгві» (Kyiv, Teremky, Park 
 - «Анімації свідомо показуються всім, prefers-reduced-motion не враховується — рішення власника сайту». Do not add `@media (prefers-reduced-motion: reduce)` rules that disable or simplify animations, and don't flag this as an accessibility issue to "fix". People turn that setting on without knowing it and then think the site is broken.
 - Brand colors: navy `#0F2B46` and orange `#F2A03D`. Brand fonts: Comfortaa (display/headings) and Montserrat (body). Don't introduce other brand colors or fonts.
 
-Static site with no build step, package manager or linter: the whole site is `index.html` plus `assets/` (currently just `logo.png`). It is deployed via GitHub Pages from `main` (`.nojekyll` disables Jekyll processing). The sign-up form's backend is a separate Cloudflare Worker in `worker/` (see `worker/README.md`), deployed with `npx wrangler deploy`, not by GitHub Pages; the Telegram bot token and chat id live only in Worker secrets.
+Static site with no build step, package manager or linter: the whole site is `index.html` plus `assets/` (`logo.png`, and `photos/` for CMS uploads) and `data/photos.json`. It is deployed via GitHub Pages from `main` (`.nojekyll` disables Jekyll processing). The sign-up form's backend is a separate Cloudflare Worker in `worker/` (see `worker/README.md`), deployed with `npx wrangler deploy`, not by GitHub Pages; the Telegram bot token and chat id live only in Worker secrets.
 
 Preview locally by opening `index.html` directly or serving the folder, e.g. `python3 -m http.server 8000`.
 
@@ -41,3 +41,10 @@ Results go to `<out>/report.md`. `tools/screens/` and `tools/.venv/` are gitigno
 - **Sections** are `<section id="...">` anchors used by the header nav: `top`, `about`, `groups`, `activities`, `team`, `schedule`, `compensation`, `contacts`, then `footer`.
 - **Sign-up modal** (`#signup`) and the only script sit at the end of the body. Any element with `data-open-form="<group>"` opens the modal and preselects that group; `data-group` / `data-time` buttons are toggle-pills that write into hidden inputs. On submit, the form POSTs `FormData` to the Worker URL in the form's `data-endpoint` attribute: the button shows «Надсилаємо…» and is disabled until the reply; `{"ok":true}` shows `#signup-done`, anything else shows `#signup-error` (with the phone number) and keeps the entered data. The hidden `website` input is a honeypot: keep it hidden and empty.
 - Both brand fonts are loaded from Google Fonts in `<head>`.
+
+## Photos and Pages CMS
+
+- Photo slots are elements with `data-photo-slot="<id>"`: the six `.pv-media` cards in `#activities` and the seven team avatars. Their photos live in `data/photos.json` (`{"slots":[{id, caption, photos:[{src, alt}]}]}`); the script at the end of the body fetches it and replaces the placeholder: one photo → plain `<img>`, several → `.pv-ph-track` scroll-snap carousel with orange dots (above the caption plate in cards) and hover-only arrows. No photos or a failed fetch → the HTML placeholder stays. A new slot needs both the attribute and an entry in the JSON (and `min`/`max` in `.pages.yml`).
+- `src` may start with `/` (Pages CMS writes `/assets/photos/…`); the script strips it so paths stay relative for the GitHub Pages subpath. `fetch` doesn't work over `file://`: preview photos via `python3 -m http.server`.
+- `.pages.yml` configures Pages CMS (field labels in Ukrainian). Blocks are fixed; admins only add, remove and reorder photos.
+- `.github/workflows/compress-photos.yml` runs `tools/compress_photos.py` on pushes touching `assets/photos/`: longest side ≤1600px, ≤~300 KB, EXIF stripped, HEIC/PNG→JPG (paths in the JSON are rewritten), then commits back.
