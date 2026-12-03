@@ -83,6 +83,8 @@ a{color:#1B5E96}a:hover{color:#0F2B46}
 .pv-ping2{animation-delay:1.2s}
 .pv-btn{position:relative;overflow:hidden;isolation:isolate;border:0;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent;transition:transform .35s cubic-bezier(.16,1,.3,1),box-shadow .35s ease}
 .pv-btn:active{transform:scale(.97);transition-duration:.12s}
+.pv-btn:disabled{cursor:progress;opacity:.8}
+.pv-btn:disabled:active{transform:none}
 a,button{-webkit-tap-highlight-color:transparent}
 /* фокус — кільце через box-shadow: повторює форму кнопки (круглу теж), без квадратного контуру в старшому Safari */
 .pv-btn:focus,.pv-pill:focus{outline:none}
@@ -94,6 +96,7 @@ a,button{-webkit-tap-highlight-color:transparent}
 /* Hover лише там, де є миша: на телефонах картки й кнопки не «залипають» піднятими після дотику */
 @media (hover: hover) and (pointer: fine){
 .pv-btn:hover{transform:translateY(-3px);box-shadow:0 18px 36px -16px rgba(15,43,70,.5)}
+.pv-btn:disabled:hover{transform:none;box-shadow:none}
 .pv-card:hover{transform:translateY(-8px);box-shadow:0 30px 60px -28px rgba(15,43,70,.4)}
 .pv-card:hover .pv-media{transform:scale(1.05)}
 }
@@ -215,6 +218,7 @@ input,select,textarea,button{font-size:max(16px,1em)}
 --bd:#284762;--bd-soft:rgba(255,255,255,.08);--bd-blue:#3A6283;--bd-navy:#6F94B5;
 --ic-blue:#8CC3EE;--ic-brown:#F2B766;--mtn:#173A5C;--mtn-cap:#4F7699;
 --map-bg:#15314B;--map-park:#1C4639;--map-road:#2B4D6B;--map-bld:#22476A;
+--bg-err:#3A1D22;--fg-err:#FFC2C2;
 color-scheme:dark}
 body{background:#0A1929}
 a{color:#8CC3EE}a:hover{color:#FFFFFF}
@@ -711,7 +715,7 @@ a{color:#8CC3EE}a:hover{color:#FFFFFF}
 <button type="button" data-close-form="" aria-label="Закрити" class="pv-btn pv-modal-x" style="position: absolute; right: 18px; top: 18px; width: 44px; height: 44px; border-radius: 50%; background: var(--bg-blue2, #EEF5FB); display: flex; align-items: center; justify-content: center">
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="stroke: var(--fg, #0F2B46)"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
 <div id="signup-form-wrap">
-<form id="signup-form" style="display: flex; flex-direction: column; gap: 18px">
+<form id="signup-form" data-endpoint="WORKER_URL" style="display: flex; flex-direction: column; gap: 18px">
 <div class="pv-modal-head" style="display: flex; align-items: center; gap: 14px; padding-right: 48px">
 <img class="pv-modal-logo" src="assets/logo.png" alt="" style="width: 56px; height: 56px; border-radius: 50%; display: block">
 <div style="display: flex; flex-direction: column"><span class="pv-modal-title" style="font-family: 'Comfortaa', sans-serif; font-weight: 700; font-size: 26px; line-height: 1.15">Запис на екскурсію</span><span style="font-size: 14px; color: var(--fg-muted, #3B5672)">Зателефонуємо й узгодимо зручний час</span></div>
@@ -732,16 +736,19 @@ a{color:#8CC3EE}a:hover{color:#FFFFFF}
 </div>
 </div>
 <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 700; font-size: 14px">Коментар<textarea class="pv-in pv-autogrow" name="comment" rows="4" placeholder="Питання про компенсацію, адаптацію чи щось інше" style="resize: vertical"></textarea></label>
-<button type="submit" class="pv-btn pv-btn-shine" style="display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 60px; border-radius: 999px; background: #F2A03D; color: #0F2B46; font-weight: 800; font-size: 17px">Надіслати заявку
+<div aria-hidden="true" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; opacity: 0; visibility: hidden; pointer-events: none"><label>Не заповнюйте це поле<input type="text" name="website" tabindex="-1" autocomplete="off" value=""></label></div>
+<button type="submit" class="pv-btn pv-btn-shine" style="display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 60px; border-radius: 999px; background: #F2A03D; color: #0F2B46; font-weight: 800; font-size: 17px"><span class="pv-submit-label">Надіслати заявку</span>
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0F2B46" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
+<p id="signup-error" role="alert" hidden style="margin: 0; padding: 12px 16px; border-radius: 16px; background: var(--bg-err, #FDECEC); color: var(--fg-err, #9B2C2C); font-size: 14px; font-weight: 600; line-height: 1.45; text-align: center">Не вдалося надіслати, зателефонуйте нам: <a href="tel:+380731641250" style="color: inherit; font-weight: 800">+380 73 164 12 50</a></p>
+<span style="margin-top: -6px; font-size: 12px; line-height: 1.45; color: var(--fg-muted, #3B5672); text-align: center">Надсилаючи заявку, ви погоджуєтеся на обробку персональних даних.</span>
 <span style="font-size: 13px; color: var(--fg-muted, #3B5672); text-align: center">Або телефонуйте: <a href="tel:+380731641250" style="font-weight: 700">+380 73 164 12 50</a></span>
 </form>
 </div>
 <div id="signup-done" hidden>
 <div style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 18px; padding: 24px 0 8px">
 <svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="46" fill="#E5F4EA"></circle><path class="pv-check" d="M30 49 L43 62 L67 36" fill="none" stroke="#2E9E5B" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-<span style="font-family: 'Comfortaa', sans-serif; font-weight: 700; font-size: 30px; line-height: 1.15">Дякуємо, заявку прийнято!</span>
-<p style="margin: 0; color: var(--fg-muted, #3B5672); max-width: 380px">Ми зателефонуємо, щоб узгодити день і час екскурсії. Чекаємо на знайомство в «Пінгві».</p>
+<span style="font-family: 'Comfortaa', sans-serif; font-weight: 700; font-size: 30px; line-height: 1.15">Дякуємо!</span>
+<p style="margin: 0; color: var(--fg-muted, #3B5672); max-width: 380px">Ми зателефонуємо вам найближчим часом.</p>
 <button type="button" data-close-form="" class="pv-btn" style="min-height: 54px; padding: 0 30px; border-radius: 999px; background: var(--bg-navy, #0F2B46); color: #FFFFFF; font-weight: 700; font-size: 16px">Повернутися на сайт</button>
 </div>
 </div>
@@ -785,13 +792,13 @@ a{color:#8CC3EE}a:hover{color:#FFFFFF}
 </script>
 <script>
 (function(){
-  var m=document.getElementById('signup'), wrap=document.getElementById('signup-form-wrap'), done=document.getElementById('signup-done'), form=document.getElementById('signup-form');
+  var m=document.getElementById('signup'), wrap=document.getElementById('signup-form-wrap'), done=document.getElementById('signup-done'), form=document.getElementById('signup-form'), err=document.getElementById('signup-error');
   var ON='border: 1.5px solid var(--bd-navy, #0F2B46); background: var(--bg-navy, #0F2B46); color: #FFFFFF', OFF='border: 1.5px solid var(--bd, #D4E5F2); background: var(--bg-soft, #F7FBFE); color: var(--fg, #0F2B46)';
   function pick(kind,val){
     form.querySelectorAll('[data-'+kind+']').forEach(function(b){var on=b.getAttribute('data-'+kind)===val;b.setAttribute('style',on?ON:OFF);b.setAttribute('aria-pressed',on?'true':'false');});
     form.querySelector('input[name="'+kind+'"]').value=val||'';
   }
-  function open(group){if(closing){clearTimeout(closing);closing=0;m.classList.remove('pv-closing');}wrap.hidden=false;done.hidden=true;if(group)pick('group',group);m.hidden=false;document.body.style.overflow='hidden';}
+  function open(group){if(closing){clearTimeout(closing);closing=0;m.classList.remove('pv-closing');}wrap.hidden=false;done.hidden=true;err.hidden=true;if(group)pick('group',group);m.hidden=false;document.body.style.overflow='hidden';}
   var closing=0;
   function close(){
     if(m.hidden||closing)return;
@@ -809,10 +816,24 @@ a{color:#8CC3EE}a:hover{color:#FFFFFF}
     t.addEventListener('input',fit);
   });
   form.querySelectorAll('[data-time]').forEach(function(b){b.addEventListener('click',function(){pick('time',b.getAttribute('data-time'));});});
-  form.addEventListener('submit',function(e){e.preventDefault();var endpoint=form.getAttribute('data-endpoint');
-    if(endpoint){fetch(endpoint,{method:'POST',headers:{'Accept':'application/json'},body:new FormData(form)}).catch(function(){});}
-    wrap.hidden=true;done.hidden=false;form.reset();pick('group','');pick('time','');
-    form.querySelectorAll('.pv-autogrow').forEach(function(t){t.style.height='';});});
+  // Надсилання: кнопка «Надсилаємо…» і неактивна до відповіді; успіх — екран подяки, помилка — номер телефону
+  var btn=form.querySelector('button[type="submit"]'), label=btn.querySelector('.pv-submit-label'), idle=label.textContent, phone=form.querySelector('input[name="phone"]'), busy=false;
+  function phoneOk(v){var s=v.replace(/[\s().\-\u00A0]/g,''),d=s.replace(/^\+/,'');if(!/^\+?\d+$/.test(s))return false;if(d.indexOf('380')===0)return d.length===12;return s.charAt(0)==='+'?d.length>=10&&d.length<=15:/^0?\d{9}$/.test(d);}
+  phone.addEventListener('input',function(){phone.setCustomValidity('');});
+  function sent(){wrap.hidden=true;done.hidden=false;form.reset();pick('group','');pick('time','');
+    form.querySelectorAll('.pv-autogrow').forEach(function(t){t.style.height='';});}
+  function failed(){err.hidden=false;err.scrollIntoView({block:'nearest'});}
+  form.addEventListener('submit',function(e){e.preventDefault();if(busy)return;
+    if(!phoneOk(phone.value)){phone.setCustomValidity('Вкажіть номер повністю, наприклад +380 67 123 45 67');phone.reportValidity();return;}
+    var endpoint=form.getAttribute('data-endpoint');err.hidden=true;
+    if(!endpoint){failed();return;}
+    busy=true;btn.disabled=true;btn.setAttribute('aria-busy','true');label.textContent='Надсилаємо…';
+    var ctrl=window.AbortController?new AbortController():null, timer=ctrl&&setTimeout(function(){ctrl.abort();},15000);
+    fetch(endpoint,{method:'POST',headers:{'Accept':'application/json'},body:new FormData(form),signal:ctrl?ctrl.signal:undefined})
+      .then(function(r){return r.json().catch(function(){return {};}).then(function(j){if(!r.ok||!j.ok)throw new Error('send');});})
+      .then(sent,failed)
+      .then(function(){clearTimeout(timer);busy=false;btn.disabled=false;btn.removeAttribute('aria-busy');label.textContent=idle;});
+  });
 })();
 </script>
 </body>
