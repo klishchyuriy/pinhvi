@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Дитячий садок «Пінгві» — Київ, Теремки, Park Land</title>
 <meta name="description" content="Приватний дитячий садок повного дня на Теремках, ЖК Park Land. Дві групи від 1 року 8 місяців, English, музика, здорове харчування, укриття, компенсація від міста.">
 <meta property="og:title" content="Дитячий садок «Пінгві»">
@@ -113,7 +113,8 @@ a{color:#1B5E96}a:hover{color:#0F2B46}
 }
 
 /* Малі екрани: iPhone 5/SE (320px) і вузькі Android */
-#compensation{padding-left:clamp(16px,4vw,28px) !important;padding-right:clamp(16px,4vw,28px) !important}
+/* Бічні відступи контенту: щонайменше під вирізом / Dynamic Island у горизонтальній орієнтації */
+.pv-wrap{padding-left:max(clamp(16px,4vw,28px),env(safe-area-inset-left)) !important;padding-right:max(clamp(16px,4vw,28px),env(safe-area-inset-right)) !important}
 @media (max-width: 520px){
 #compensation .pv-glow > div{padding:28px 22px !important;gap:28px !important}
 #compensation .pv-btn{flex:1 1 100% !important;justify-content:center;padding:0 20px !important}
@@ -165,8 +166,8 @@ a{color:#8CC3EE}a:hover{color:#FFFFFF}
 <div style="font-family: 'Montserrat', sans-serif; color: var(--fg, #0F2B46); background: var(--bg-page, #F4F9FD); line-height: 1.55; font-size: 17px; overflow-x: clip">
 <div class="pv-progress" aria-hidden="true"></div>
 
-<header style="position: sticky; top: 0; z-index: 40; background: var(--bg-header, rgba(244,249,253,0.8)); backdrop-filter: blur(18px) saturate(1.4); border-bottom: 1px solid var(--bd-soft, rgba(15,43,70,.08))">
-<div style="max-width: 1240px; margin: 0 auto; padding: 12px clamp(16px, 4vw, 28px); display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 16px">
+<header style="position: sticky; top: 0; z-index: 40; padding-top: env(safe-area-inset-top); background: var(--bg-header, rgba(244,249,253,0.8)); backdrop-filter: blur(18px) saturate(1.4); border-bottom: 1px solid var(--bd-soft, rgba(15,43,70,.08))">
+<div class="pv-wrap" style="max-width: 1240px; margin: 0 auto; padding: 12px clamp(16px, 4vw, 28px); display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 16px">
 <a href="#top" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--fg, #0F2B46)">
 <img src="assets/logo.png" alt="Логотип дитячого садка «Пінгві»" style="width: 50px; height: 50px; border-radius: 50%; display: block; box-shadow: 0 6px 16px -8px rgba(15,43,70,.5)">
 <span class="pv-brand" style="font-family: 'Comfortaa', sans-serif; font-weight: 700; font-size: 23px">Пінгві</span>
@@ -202,7 +203,7 @@ a{color:#8CC3EE}a:hover{color:#FFFFFF}
 </div>
 <svg aria-hidden="true" viewBox="0 0 1440 200" preserveAspectRatio="none" style="position: absolute; left: 0; bottom: 0; width: 100%; height: 150px"><path d="M0 200 L0 140 L170 60 L270 120 L430 30 L570 130 L710 80 L870 150 L1020 50 L1170 130 L1310 70 L1440 120 L1440 200 Z" fill="#AFD7EE"></path><path d="M430 30 L480 86 L450 78 L430 102 L408 76 L382 82 Z M1020 50 L1066 102 L1040 96 L1022 118 L1002 94 L976 100 Z" fill="#FFFFFF"></path><path d="M0 200 L0 175 Q360 150 720 172 T1440 165 L1440 200 Z" fill="#F4F9FD"></path></svg>
 
-<div class="pv-hero-out" style="position: relative; max-width: 1240px; margin: 0 auto; padding: clamp(40px, 8vw, 96px) clamp(16px, 4vw, 28px) clamp(130px, 14vw, 190px); display: flex; flex-wrap: wrap; align-items: center; gap: 56px">
+<div class="pv-hero-out pv-wrap" style="position: relative; max-width: 1240px; margin: 0 auto; padding: clamp(40px, 8vw, 96px) clamp(16px, 4vw, 28px) clamp(130px, 14vw, 190px); display: flex; flex-wrap: wrap; align-items: center; gap: 56px">
 <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 30px">
 <div class="pv-up pv-d1" style="display: inline-flex; align-self: flex-start; align-items: center; gap: 10px; padding: 10px 18px; border-radius: 999px; background: var(--bg-glass, rgba(255,255,255,.88)); font-weight: 700; font-size: 14px; box-shadow: 0 10px 24px -16px rgba(15,43,70,.5)">
 <span class="pv-dot" style="width: 10px; height: 10px; border-radius: 50%; background: #2E9E5B"></span>
@@ -262,7 +263,7 @@ a{color:#8CC3EE}a:hover{color:#FFFFFF}
 </div>
 </div>
 
-<section id="about" style="max-width: 1240px; margin: 0 auto; padding: 72px clamp(16px, 4vw, 28px) 32px; display: flex; flex-direction: column; gap: 52px">
+<section id="about" class="pv-wrap" style="max-width: 1240px; margin: 0 auto; padding: 72px clamp(16px, 4vw, 28px) 32px; display: flex; flex-direction: column; gap: 52px">
 <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 32px">
 <div class="pv-reveal" style="display: flex; flex-direction: column; gap: 14px; max-width: 700px">
 <span style="font-weight: 800; font-size: 13px; letter-spacing: 2.4px; text-transform: uppercase; color: var(--fg-link, #1B5E96)">Чому батьки обирають нас</span>
@@ -306,7 +307,7 @@ a{color:#8CC3EE}a:hover{color:#FFFFFF}
 <div class="pv-kin-rev" aria-hidden="true" style="gap: 48px; padding-right: 48px; white-space: nowrap; font-family: 'Comfortaa', sans-serif; font-weight: 700; font-size: clamp(44px, 9vw, 136px); line-height: 1.12; letter-spacing: -1.5px; color: #A9CDEA"><span>граються</span><span style="color: #F2A03D">✦</span><span>досліджують</span><span style="color: #F2A03D">✦</span><span>сміються</span><span style="color: #F2A03D">✦</span><span>граються</span><span style="color: #F2A03D">✦</span><span>досліджують</span><span style="color: #F2A03D">✦</span><span>сміються</span><span style="color: #F2A03D">✦</span></div>
 </section>
 
-<section id="groups" style="max-width: 1240px; margin: 0 auto; padding: 24px clamp(16px, 4vw, 28px) 64px; display: flex; flex-direction: column; gap: 40px">
+<section id="groups" class="pv-wrap" style="max-width: 1240px; margin: 0 auto; padding: 24px clamp(16px, 4vw, 28px) 64px; display: flex; flex-direction: column; gap: 40px">
 <div class="pv-reveal" style="display: flex; flex-direction: column; gap: 14px; max-width: 700px">
 <span style="font-weight: 800; font-size: 13px; letter-spacing: 2.4px; text-transform: uppercase; color: var(--fg-link, #1B5E96)">Наші групи</span>
 <h2 style="margin: 0; font-family: 'Comfortaa', sans-serif; font-weight: 700; font-size: clamp(34px, 4.4vw, 58px); line-height: 1.08; letter-spacing: -1px">Дві групи, свій темп для кожного віку</h2>
@@ -350,7 +351,7 @@ a{color:#8CC3EE}a:hover{color:#FFFFFF}
 </div>
 </section>
 
-<section id="activities" style="max-width: 1240px; margin: 0 auto; padding: 48px clamp(16px, 4vw, 28px) 40px; display: flex; flex-direction: column; gap: 40px">
+<section id="activities" class="pv-wrap" style="max-width: 1240px; margin: 0 auto; padding: 48px clamp(16px, 4vw, 28px) 40px; display: flex; flex-direction: column; gap: 40px">
 <div class="pv-reveal" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
 <div style="display: flex; flex-direction: column; gap: 14px; max-width: 660px">
 <span style="font-weight: 800; font-size: 13px; letter-spacing: 2.4px; text-transform: uppercase; color: var(--fg-link, #1B5E96)">Наш день</span>
@@ -394,7 +395,7 @@ a{color:#8CC3EE}a:hover{color:#FFFFFF}
 </div>
 </section>
 
-<section id="team" style="max-width: 1240px; margin: 0 auto; padding: 48px clamp(16px, 4vw, 28px) 40px; display: flex; flex-direction: column; gap: 40px">
+<section id="team" class="pv-wrap" style="max-width: 1240px; margin: 0 auto; padding: 48px clamp(16px, 4vw, 28px) 40px; display: flex; flex-direction: column; gap: 40px">
 <div class="pv-reveal" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
 <div style="display: flex; flex-direction: column; gap: 14px; max-width: 700px">
 <span style="font-weight: 800; font-size: 13px; letter-spacing: 2.4px; text-transform: uppercase; color: var(--fg-link, #1B5E96)">Наша команда</span>
@@ -460,7 +461,7 @@ a{color:#8CC3EE}a:hover{color:#FFFFFF}
 </div>
 </section>
 
-<section id="schedule" style="max-width: 1240px; margin: 0 auto; padding: 56px clamp(16px, 4vw, 28px) 32px; display: flex; flex-direction: column; gap: 40px">
+<section id="schedule" class="pv-wrap" style="max-width: 1240px; margin: 0 auto; padding: 56px clamp(16px, 4vw, 28px) 32px; display: flex; flex-direction: column; gap: 40px">
 <div class="pv-reveal" style="display: flex; flex-direction: column; gap: 14px; max-width: 700px">
 <span style="font-weight: 800; font-size: 13px; letter-spacing: 2.4px; text-transform: uppercase; color: var(--fg-link, #1B5E96)">Режим дня</span>
 <h2 style="margin: 0; font-family: 'Comfortaa', sans-serif; font-weight: 700; font-size: clamp(32px, 4.4vw, 58px); line-height: 1.08; letter-spacing: -1px">Ситий, виспаний і щасливий малюк</h2>
@@ -538,7 +539,7 @@ a{color:#8CC3EE}a:hover{color:#FFFFFF}
 </div>
 </section>
 
-<section id="compensation" style="max-width: 1240px; margin: 0 auto; padding: 48px 28px">
+<section id="compensation" class="pv-wrap" style="max-width: 1240px; margin: 0 auto; padding: 48px 28px">
 <div class="pv-glow pv-tilt" style="border-radius: 42px; padding: 3px">
 <div style="position: relative; overflow: hidden; background: var(--bg-navy, #0F2B46); color: #FFFFFF; border-radius: 40px; padding: clamp(36px, 6vw, 80px); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 40px">
 <svg class="pv-ring" aria-hidden="true" viewBox="0 0 200 200" style="position: absolute; right: -140px; top: -140px; width: 460px; height: 460px; opacity: .3"><circle cx="100" cy="100" r="90" fill="none" stroke="#F2B766" stroke-width="1" stroke-dasharray="3 9"></circle><circle cx="100" cy="100" r="64" fill="none" stroke="#7FB6E0" stroke-width="1" stroke-dasharray="1 6"></circle></svg>
@@ -553,7 +554,7 @@ a{color:#8CC3EE}a:hover{color:#FFFFFF}
 </div>
 </section>
 
-<section id="contacts" style="max-width: 1240px; margin: 0 auto; padding: 64px clamp(16px, 4vw, 28px) 72px; display: flex; flex-wrap: wrap; gap: 40px; align-items: stretch">
+<section id="contacts" class="pv-wrap" style="max-width: 1240px; margin: 0 auto; padding: 64px clamp(16px, 4vw, 28px) 72px; display: flex; flex-wrap: wrap; gap: 40px; align-items: stretch">
 <div class="pv-reveal" style="flex: 999 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 30px">
 <div style="display: flex; flex-direction: column; gap: 14px">
 <span style="font-weight: 800; font-size: 13px; letter-spacing: 2.4px; text-transform: uppercase; color: var(--fg-link, #1B5E96)">Приходьте знайомитися</span>
@@ -607,15 +608,15 @@ a{color:#8CC3EE}a:hover{color:#FFFFFF}
 </section>
 
 <footer style="background: var(--bg-navy, #0F2B46); color: #C9DCEC; overflow: hidden">
-<div style="max-width: 1240px; margin: 0 auto; padding: 56px clamp(16px, 4vw, 28px) 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; font-size: 14px">
+<div class="pv-wrap" style="max-width: 1240px; margin: 0 auto; padding: 56px clamp(16px, 4vw, 28px) 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; font-size: 14px">
 <div style="display: flex; align-items: center; gap: 14px"><img src="assets/logo.png" alt="" style="width: 52px; height: 52px; border-radius: 50%; display: block"><span>© Дитячий садок «Пінгві», Київ</span></div>
 <div style="display: flex; flex-wrap: wrap; gap: 24px"><a href="tel:+380731641250" class="pv-tap" style="color: #FFFFFF; text-decoration: none; font-weight: 700">+380 73 164 12 50</a><a href="https://www.instagram.com/pinhvi.ua/" class="pv-tap" style="color: #FFFFFF; text-decoration: none; font-weight: 700">@pinhvi.ua</a></div>
 </div>
-<div class="pv-reveal" aria-hidden="true" style="font-family: 'Comfortaa', sans-serif; font-weight: 700; font-size: clamp(72px, 19vw, 290px); line-height: 1; letter-spacing: -4px; text-align: center; color: rgba(201,220,236,.09); padding: 0 0 40px">ПІНГВІ</div>
+<div class="pv-reveal" aria-hidden="true" style="font-family: 'Comfortaa', sans-serif; font-weight: 700; font-size: clamp(72px, 19vw, 290px); line-height: 1; letter-spacing: -4px; text-align: center; color: rgba(201,220,236,.09); padding: 0 0 calc(40px + env(safe-area-inset-bottom))">ПІНГВІ</div>
 </footer>
 
-<div class="pv-overlay" id="signup" hidden style="position: fixed; inset: 0; z-index: 100; background: rgba(15,43,70,.55); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; padding: 16px">
-<div class="pv-modal" role="dialog" aria-modal="true" aria-label="Запис на екскурсію" style="position: relative; width: 100%; max-width: 540px; max-height: calc(100vh - 32px); overflow-y: auto; box-sizing: border-box; background: var(--bg-card, #FFFFFF); border-radius: 34px; padding: 36px; box-shadow: 0 40px 90px -30px rgba(15,43,70,.6)">
+<div class="pv-overlay" id="signup" hidden style="position: fixed; inset: 0; z-index: 100; background: rgba(15,43,70,.55); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; padding: 16px; padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left))">
+<div class="pv-modal" role="dialog" aria-modal="true" aria-label="Запис на екскурсію" style="position: relative; width: 100%; max-width: 540px; max-height: calc(100vh - 32px); max-height: calc(100dvh - max(16px, env(safe-area-inset-top)) - max(16px, env(safe-area-inset-bottom))); overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box; background: var(--bg-card, #FFFFFF); border-radius: 34px; padding: 36px; box-shadow: 0 40px 90px -30px rgba(15,43,70,.6)">
 <button type="button" data-close-form="" aria-label="Закрити" class="pv-btn" style="position: absolute; right: 18px; top: 18px; width: 44px; height: 44px; border-radius: 50%; background: var(--bg-blue2, #EEF5FB); display: flex; align-items: center; justify-content: center">
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0F2B46" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
 <div id="signup-form-wrap">
