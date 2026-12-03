@@ -496,69 +496,79 @@ a{color:#8CC3EE}a:hover{color:#FFFFFF}
 <div style="flex: 1 1 320px; min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 20px">
 <div class="pv-tilt" style="background: var(--bg-navy, #0F2B46); color: #FFFFFF; border-radius: 32px; padding: 30px; display: flex; flex-direction: column; gap: 12px">
 <div style="width: 52px; height: 52px; border-radius: 17px; background: #F2A03D; display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0F2B46" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3v8a3 3 0 0 0 3 3v7M7 3v6M10 3v8a3 3 0 0 1-3 3"></path><path d="M17 21V3c-2 1-3.5 4-3.5 8 0 2 1 3 3.5 3"></path></svg></div>
-<span style="font-family: 'Comfortaa', sans-serif; font-weight: 700; font-size: clamp(36px, 4vw, 52px); line-height: 1">3 + 2</span>
+<span style="font-family: 'Comfortaa', sans-serif; font-weight: 700; font-size: clamp(34px, 3.6vw, 48px); line-height: 1; white-space: nowrap">3 + 2</span>
 <span style="font-weight: 800; font-size: 18px">Здорове харчування</span>
 <span style="font-size: 15px; opacity: .85">Три повноцінні прийоми їжі та два перекуси щодня</span>
 </div>
 <div class="pv-tilt" style="background: var(--bg-card, #FFFFFF); color: var(--fg, #0F2B46); border-radius: 32px; padding: 30px; display: flex; flex-direction: column; gap: 12px">
 <div style="width: 52px; height: 52px; border-radius: 17px; background: var(--bg-blue, #DDEEF9); display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" style="stroke: var(--ic-blue, #1B5E96)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"></path></svg></div>
-<span style="font-family: 'Comfortaa', sans-serif; font-weight: 700; font-size: clamp(36px, 4vw, 52px); line-height: 1">13:00–15:00</span>
+<span style="font-family: 'Comfortaa', sans-serif; font-weight: 700; font-size: clamp(34px, 3.6vw, 48px); line-height: 1; white-space: nowrap">13:00–15:00</span>
 <span style="font-weight: 800; font-size: 18px">Денний сон</span>
 <span style="font-size: 15px; opacity: .85">Спокійний відпочинок за режимом</span>
 </div>
 </div>
 <div class="pv-tilt pv-timeline" style="flex: 999 1 420px; min-width: 0; position: relative; background: var(--bg-card, #FFFFFF); border-radius: 32px; padding: 22px 28px 22px 0; border: 1px solid var(--bd-soft, rgba(15,43,70,.06))">
-<div class="pv-timeline-line" aria-hidden="true" style="position: absolute; left: 156px; top: 22px; bottom: 22px; width: 2px; background: var(--bg-blue2, #D4E5F2)"></div>
+<div class="pv-timeline-line" aria-hidden="true" style="position: absolute; left: 156px; top: 22px; bottom: 22px; width: 2px; background: var(--bg-blue2, #D4E5F2)"><div class="pv-tl-fill"></div></div>
 <ol style="position: relative; list-style: none; margin: 0; padding: 0">
-<li class="pv-reveal" style="display: grid; grid-template-columns: 120px 24px minmax(0, 1fr); align-items: center; gap: 12px; padding: 9px 0">
-<span style="font-weight: 800; font-size: 15px; color: var(--fg-link, #1B5E96); text-align: right">8:00</span>
-<span style="display: flex; justify-content: center"><span style="border-radius: 50%; box-sizing: border-box; width: 18px; height: 18px; background: #F2A03D; box-shadow: 0 0 0 6px rgba(242,160,61,.2)"></span></span>
-<span style="font-weight: 800; font-size: 17px">Зустрічаємо дітей</span>
+<li class="pv-tl-row" style="display: grid; grid-template-columns: 120px 24px minmax(0, 1fr); align-items: center; gap: 12px; padding: 9px 0">
+<span class="pv-tl-in" style="font-weight: 800; font-size: 15px; color: var(--fg-link, #1B5E96); text-align: right">8:00</span>
+<span style="display: flex; justify-content: center"><span class="pv-tl-dot pv-tl-key" style="border-radius: 50%; box-sizing: border-box; width: 18px; height: 18px; background: #F2A03D; box-shadow: 0 0 0 6px rgba(242,160,61,.2)"></span></span>
+<span class="pv-tl-in" style="font-weight: 800; font-size: 17px">Зустрічаємо дітей</span>
 </li>
-<li class="pv-reveal" style="display: grid; grid-template-columns: 120px 24px minmax(0, 1fr); align-items: center; gap: 12px; padding: 9px 0">
-<span style="font-weight: 800; font-size: 15px; color: var(--fg-link, #1B5E96); text-align: right"></span>
-<span style="display: flex; justify-content: center"><span style="border-radius: 50%; box-sizing: border-box; width: 12px; height: 12px; background: var(--bg-card, #FFFFFF); border: 3px solid var(--bd-blue, #A9CDEA)"></span></span>
-<span style="font-weight: 600; font-size: 17px">Сніданок</span>
+<li class="pv-tl-row" style="display: grid; grid-template-columns: 120px 24px minmax(0, 1fr); align-items: center; gap: 12px; padding: 9px 0">
+<span class="pv-tl-in" style="font-weight: 800; font-size: 15px; color: var(--fg-link, #1B5E96); text-align: right"></span>
+<span style="display: flex; justify-content: center"><span class="pv-tl-dot" style="border-radius: 50%; box-sizing: border-box; width: 12px; height: 12px; background: var(--bg-card, #FFFFFF); border: 3px solid var(--bd-blue, #A9CDEA)"></span></span>
+<span class="pv-tl-in" style="font-weight: 600; font-size: 17px">Сніданок</span>
 </li>
-<li class="pv-reveal" style="display: grid; grid-template-columns: 120px 24px minmax(0, 1fr); align-items: center; gap: 12px; padding: 9px 0">
-<span style="font-weight: 800; font-size: 15px; color: var(--fg-link, #1B5E96); text-align: right"></span>
-<span style="display: flex; justify-content: center"><span style="border-radius: 50%; box-sizing: border-box; width: 12px; height: 12px; background: var(--bg-card, #FFFFFF); border: 3px solid var(--bd-blue, #A9CDEA)"></span></span>
-<span style="font-weight: 600; font-size: 17px">Заняття: English, музика, творчість</span>
+<li class="pv-tl-row" style="display: grid; grid-template-columns: 120px 24px minmax(0, 1fr); align-items: center; gap: 12px; padding: 9px 0">
+<span class="pv-tl-in" style="font-weight: 800; font-size: 15px; color: var(--fg-link, #1B5E96); text-align: right"></span>
+<span style="display: flex; justify-content: center"><span class="pv-tl-dot" style="border-radius: 50%; box-sizing: border-box; width: 12px; height: 12px; background: var(--bg-card, #FFFFFF); border: 3px solid var(--bd-blue, #A9CDEA)"></span></span>
+<span class="pv-tl-in" style="font-weight: 600; font-size: 17px">Заняття: English, музика, творчість</span>
 </li>
-<li class="pv-reveal" style="display: grid; grid-template-columns: 120px 24px minmax(0, 1fr); align-items: center; gap: 12px; padding: 9px 0">
-<span style="font-weight: 800; font-size: 15px; color: var(--fg-link, #1B5E96); text-align: right"></span>
-<span style="display: flex; justify-content: center"><span style="border-radius: 50%; box-sizing: border-box; width: 12px; height: 12px; background: var(--bg-card, #FFFFFF); border: 3px solid var(--bd-blue, #A9CDEA)"></span></span>
-<span style="font-weight: 600; font-size: 17px">Перекус</span>
+<li class="pv-tl-row" style="display: grid; grid-template-columns: 120px 24px minmax(0, 1fr); align-items: center; gap: 12px; padding: 9px 0">
+<span class="pv-tl-in" style="font-weight: 800; font-size: 15px; color: var(--fg-link, #1B5E96); text-align: right"></span>
+<span style="display: flex; justify-content: center"><span class="pv-tl-dot" style="border-radius: 50%; box-sizing: border-box; width: 12px; height: 12px; background: var(--bg-card, #FFFFFF); border: 3px solid var(--bd-blue, #A9CDEA)"></span></span>
+<span class="pv-tl-in" style="font-weight: 600; font-size: 17px">Перекус</span>
 </li>
-<li class="pv-reveal" style="display: grid; grid-template-columns: 120px 24px minmax(0, 1fr); align-items: center; gap: 12px; padding: 9px 0">
-<span style="font-weight: 800; font-size: 15px; color: var(--fg-link, #1B5E96); text-align: right"></span>
-<span style="display: flex; justify-content: center"><span style="border-radius: 50%; box-sizing: border-box; width: 12px; height: 12px; background: var(--bg-card, #FFFFFF); border: 3px solid var(--bd-blue, #A9CDEA)"></span></span>
-<span style="font-weight: 600; font-size: 17px">Прогулянка</span>
+<li class="pv-tl-row" style="display: grid; grid-template-columns: 120px 24px minmax(0, 1fr); align-items: center; gap: 12px; padding: 9px 0">
+<span class="pv-tl-in" style="font-weight: 800; font-size: 15px; color: var(--fg-link, #1B5E96); text-align: right"></span>
+<span style="display: flex; justify-content: center"><span class="pv-tl-dot" style="border-radius: 50%; box-sizing: border-box; width: 12px; height: 12px; background: var(--bg-card, #FFFFFF); border: 3px solid var(--bd-blue, #A9CDEA)"></span></span>
+<span class="pv-tl-in" style="font-weight: 600; font-size: 17px">Прогулянка</span>
 </li>
-<li class="pv-reveal" style="display: grid; grid-template-columns: 120px 24px minmax(0, 1fr); align-items: center; gap: 12px; padding: 9px 0">
-<span style="font-weight: 800; font-size: 15px; color: var(--fg-link, #1B5E96); text-align: right"></span>
-<span style="display: flex; justify-content: center"><span style="border-radius: 50%; box-sizing: border-box; width: 12px; height: 12px; background: var(--bg-card, #FFFFFF); border: 3px solid var(--bd-blue, #A9CDEA)"></span></span>
-<span style="font-weight: 600; font-size: 17px">Обід</span>
+<li class="pv-tl-row" style="display: grid; grid-template-columns: 120px 24px minmax(0, 1fr); align-items: center; gap: 12px; padding: 9px 0">
+<span class="pv-tl-in" style="font-weight: 800; font-size: 15px; color: var(--fg-link, #1B5E96); text-align: right"></span>
+<span style="display: flex; justify-content: center"><span class="pv-tl-dot" style="border-radius: 50%; box-sizing: border-box; width: 12px; height: 12px; background: var(--bg-card, #FFFFFF); border: 3px solid var(--bd-blue, #A9CDEA)"></span></span>
+<span class="pv-tl-in" style="font-weight: 600; font-size: 17px">Обід</span>
 </li>
-<li class="pv-reveal" style="display: grid; grid-template-columns: 120px 24px minmax(0, 1fr); align-items: center; gap: 12px; padding: 9px 0">
-<span style="font-weight: 800; font-size: 15px; color: var(--fg-link, #1B5E96); text-align: right">13:00–15:00</span>
-<span style="display: flex; justify-content: center"><span style="border-radius: 50%; box-sizing: border-box; width: 18px; height: 18px; background: #F2A03D; box-shadow: 0 0 0 6px rgba(242,160,61,.2)"></span></span>
-<span style="font-weight: 800; font-size: 17px">Денний сон</span>
+<li class="pv-tl-row" style="display: grid; grid-template-columns: 120px 24px minmax(0, 1fr); align-items: center; gap: 12px; padding: 9px 0">
+<span class="pv-tl-in" style="font-weight: 800; font-size: 15px; color: var(--fg-link, #1B5E96); text-align: right">13:00–15:00</span>
+<span style="display: flex; justify-content: center"><span class="pv-tl-dot pv-tl-key" style="border-radius: 50%; box-sizing: border-box; width: 18px; height: 18px; background: #F2A03D; box-shadow: 0 0 0 6px rgba(242,160,61,.2)"></span></span>
+<span class="pv-tl-in" style="font-weight: 800; font-size: 17px">Денний сон</span>
 </li>
-<li class="pv-reveal" style="display: grid; grid-template-columns: 120px 24px minmax(0, 1fr); align-items: center; gap: 12px; padding: 9px 0">
-<span style="font-weight: 800; font-size: 15px; color: var(--fg-link, #1B5E96); text-align: right"></span>
-<span style="display: flex; justify-content: center"><span style="border-radius: 50%; box-sizing: border-box; width: 12px; height: 12px; background: var(--bg-card, #FFFFFF); border: 3px solid var(--bd-blue, #A9CDEA)"></span></span>
-<span style="font-weight: 600; font-size: 17px">Перекус</span>
+<li class="pv-tl-row" style="display: grid; grid-template-columns: 120px 24px minmax(0, 1fr); align-items: center; gap: 12px; padding: 9px 0">
+<span class="pv-tl-in" style="font-weight: 800; font-size: 15px; color: var(--fg-link, #1B5E96); text-align: right"></span>
+<span style="display: flex; justify-content: center"><span class="pv-tl-dot" style="border-radius: 50%; box-sizing: border-box; width: 12px; height: 12px; background: var(--bg-card, #FFFFFF); border: 3px solid var(--bd-blue, #A9CDEA)"></span></span>
+<span class="pv-tl-in" style="font-weight: 600; font-size: 17px">Перекус</span>
 </li>
-<li class="pv-reveal" style="display: grid; grid-template-columns: 120px 24px minmax(0, 1fr); align-items: center; gap: 12px; padding: 9px 0">
-<span style="font-weight: 800; font-size: 15px; color: var(--fg-link, #1B5E96); text-align: right"></span>
-<span style="display: flex; justify-content: center"><span style="border-radius: 50%; box-sizing: border-box; width: 12px; height: 12px; background: var(--bg-card, #FFFFFF); border: 3px solid var(--bd-blue, #A9CDEA)"></span></span>
-<span style="font-weight: 600; font-size: 17px">Вечеря</span>
+<li class="pv-tl-row" style="display: grid; grid-template-columns: 120px 24px minmax(0, 1fr); align-items: center; gap: 12px; padding: 9px 0">
+<span class="pv-tl-in" style="font-weight: 800; font-size: 15px; color: var(--fg-link, #1B5E96); text-align: right"></span>
+<span style="display: flex; justify-content: center"><span class="pv-tl-dot" style="border-radius: 50%; box-sizing: border-box; width: 12px; height: 12px; background: var(--bg-card, #FFFFFF); border: 3px solid var(--bd-blue, #A9CDEA)"></span></span>
+<span class="pv-tl-in" style="font-weight: 600; font-size: 17px">Заняття: експерименти, шахи, творчість</span>
 </li>
-<li class="pv-reveal" style="display: grid; grid-template-columns: 120px 24px minmax(0, 1fr); align-items: center; gap: 12px; padding: 9px 0">
-<span style="font-weight: 800; font-size: 15px; color: var(--fg-link, #1B5E96); text-align: right">до 19:00</span>
-<span style="display: flex; justify-content: center"><span style="border-radius: 50%; box-sizing: border-box; width: 18px; height: 18px; background: #F2A03D; box-shadow: 0 0 0 6px rgba(242,160,61,.2)"></span></span>
-<span style="font-weight: 800; font-size: 17px">Повертаємося додому</span>
+<li class="pv-tl-row" style="display: grid; grid-template-columns: 120px 24px minmax(0, 1fr); align-items: center; gap: 12px; padding: 9px 0">
+<span class="pv-tl-in" style="font-weight: 800; font-size: 15px; color: var(--fg-link, #1B5E96); text-align: right"></span>
+<span style="display: flex; justify-content: center"><span class="pv-tl-dot" style="border-radius: 50%; box-sizing: border-box; width: 12px; height: 12px; background: var(--bg-card, #FFFFFF); border: 3px solid var(--bd-blue, #A9CDEA)"></span></span>
+<span class="pv-tl-in" style="font-weight: 600; font-size: 17px">Вечеря</span>
+</li>
+<li class="pv-tl-row" style="display: grid; grid-template-columns: 120px 24px minmax(0, 1fr); align-items: center; gap: 12px; padding: 9px 0">
+<span class="pv-tl-in" style="font-weight: 800; font-size: 15px; color: var(--fg-link, #1B5E96); text-align: right"></span>
+<span style="display: flex; justify-content: center"><span class="pv-tl-dot" style="border-radius: 50%; box-sizing: border-box; width: 12px; height: 12px; background: var(--bg-card, #FFFFFF); border: 3px solid var(--bd-blue, #A9CDEA)"></span></span>
+<span class="pv-tl-in" style="font-weight: 600; font-size: 17px">Вільна гра</span>
+</li>
+<li class="pv-tl-row" style="display: grid; grid-template-columns: 120px 24px minmax(0, 1fr); align-items: center; gap: 12px; padding: 9px 0">
+<span class="pv-tl-in" style="font-weight: 800; font-size: 15px; color: var(--fg-link, #1B5E96); text-align: right">до 19:00</span>
+<span style="display: flex; justify-content: center"><span class="pv-tl-dot pv-tl-key" style="border-radius: 50%; box-sizing: border-box; width: 18px; height: 18px; background: #F2A03D; box-shadow: 0 0 0 6px rgba(242,160,61,.2)"></span></span>
+<span class="pv-tl-in" style="font-weight: 800; font-size: 17px">Повертаємося додому</span>
 </li>
 </ol>
 </div>
