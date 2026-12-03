@@ -33,7 +33,7 @@ a{color:#1B5E96}a:hover{color:#0F2B46}
 @keyframes pv-pop{from{opacity:0;transform:scale(.6) rotate(-12deg)}to{opacity:1;transform:none}}
 @keyframes pv-marquee{to{transform:translateX(-50%)}}
 @keyframes pv-pulse{0%{box-shadow:0 0 0 0 rgba(46,158,91,.55)}100%{box-shadow:0 0 0 12px rgba(46,158,91,0)}}
-@keyframes pv-shine{0%{transform:translateX(-150%) skewX(-20deg)}50%,100%{transform:translateX(450%) skewX(-20deg)}}
+@keyframes pv-shine{0%{transform:translateX(0) skewX(-20deg);opacity:0}6%{opacity:1}40%{opacity:1}48%,100%{transform:translateX(720%) skewX(-20deg);opacity:0}}
 @keyframes pv-draw{to{stroke-dashoffset:0}}
 @keyframes pv-count{to{--pv-n:11}}
 @keyframes pv-rot{to{--pv-a:360deg}}
@@ -47,6 +47,8 @@ a{color:#1B5E96}a:hover{color:#0F2B46}
 @keyframes pv-grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes pv-fade{from{opacity:0}to{opacity:1}}
 @keyframes pv-modal{from{opacity:0;transform:translateY(40px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes pv-fade-out{to{opacity:0}}
+@keyframes pv-modal-out{to{opacity:0;transform:translateY(24px) scale(.96)}}
 @keyframes pv-check{to{stroke-dashoffset:0}}
 /* Режим дня: лінія заливається, крапки загоряються, рядки виїжджають */
 @keyframes pv-tl-fill{from{transform:scaleY(0)}to{transform:scaleY(1)}}
@@ -78,9 +80,14 @@ a{color:#1B5E96}a:hover{color:#0F2B46}
 .pv-glow{background:conic-gradient(from var(--pv-a),#F2A03D,#7FB6E0,#0F2B46,#C7E7F6,#F2A03D);animation:pv-rot 7s linear infinite}
 .pv-ping{transform-box:fill-box;transform-origin:center;animation:pv-ping 2.4s cubic-bezier(.2,.8,.2,1) infinite}
 .pv-ping2{animation-delay:1.2s}
-.pv-btn{position:relative;overflow:hidden;border:0;cursor:pointer;font-family:inherit;transition:transform .35s cubic-bezier(.16,1,.3,1),box-shadow .35s ease}
-.pv-btn:focus-visible,.pv-pill:focus-visible{outline:3px solid #1B5E96;outline-offset:3px}
-.pv-btn-shine::after{content:"";position:absolute;top:0;left:0;width:22%;height:100%;background:rgba(255,255,255,.38);animation:pv-shine 4.5s ease-in-out infinite;pointer-events:none}
+.pv-btn{position:relative;overflow:hidden;isolation:isolate;border:0;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent;transition:transform .35s cubic-bezier(.16,1,.3,1),box-shadow .35s ease}
+.pv-btn:active{transform:scale(.97);transition-duration:.12s}
+a,button{-webkit-tap-highlight-color:transparent}
+/* фокус — кільце через box-shadow: повторює форму кнопки (круглу теж), без квадратного контуру в старшому Safari */
+.pv-btn:focus,.pv-pill:focus{outline:none}
+.pv-btn:focus-visible,.pv-pill:focus-visible{outline:none;box-shadow:0 0 0 3px var(--bg-card,#FFFFFF),0 0 0 6px #1B5E96 !important}
+.pv-btn-shine{-webkit-mask-image:-webkit-radial-gradient(white,black)}
+.pv-btn-shine::after{content:"";position:absolute;top:0;left:-30%;width:22%;height:100%;background:rgba(255,255,255,.38);opacity:0;animation:pv-shine 4.5s cubic-bezier(.45,0,.55,1) infinite;pointer-events:none;will-change:transform,opacity}
 .pv-card{transition:transform .5s cubic-bezier(.16,1,.3,1),box-shadow .5s ease}
 .pv-media{transition:transform 1s cubic-bezier(.16,1,.3,1)}
 /* Hover лише там, де є миша: на телефонах картки й кнопки не «залипають» піднятими після дотику */
@@ -114,6 +121,9 @@ a{color:#1B5E96}a:hover{color:#0F2B46}
 textarea.pv-in{line-height:1.4;max-height:240px;overflow-y:auto}
 .pv-pill{min-height:46px;padding:0 18px;border-radius:999px;font:700 15px 'Montserrat',sans-serif;cursor:pointer;transition:all .25s ease}
 .pv-overlay{animation:pv-fade .3s ease both}
+.pv-overlay.pv-closing{animation:pv-fade-out .25s ease both}
+.pv-overlay.pv-closing .pv-modal{animation:pv-modal-out .25s ease both}
+html{scrollbar-gutter:stable}
 .pv-modal{animation:pv-modal .55s cubic-bezier(.16,1,.3,1) both}
 .pv-check{stroke-dasharray:60;stroke-dashoffset:60;animation:pv-check .7s cubic-bezier(.65,0,.35,1) .25s forwards}
 @supports (animation-timeline: view()){
@@ -209,7 +219,7 @@ a{color:#8CC3EE}a:hover{color:#FFFFFF}
 .pv-in::placeholder{color:#7F98B0}
 @media (hover: hover) and (pointer: fine){.pv-card:hover{box-shadow:0 30px 60px -28px rgba(0,0,0,.7)}}
 .pv-wordmark{color:rgba(140,195,238,.08) !important}
-.pv-btn:focus-visible,.pv-pill:focus-visible{outline-color:#8CC3EE}
+.pv-btn:focus-visible,.pv-pill:focus-visible{box-shadow:0 0 0 3px var(--bg-card),0 0 0 6px #8CC3EE !important}
 /* темно-сині кнопки й плашки не зливаються з темними картками */
 .pv-btn-navy{background:#24507A !important}
 .pv-edge{box-shadow:inset 0 0 0 1.5px #3A6283 !important}
@@ -775,8 +785,14 @@ a{color:#8CC3EE}a:hover{color:#FFFFFF}
     form.querySelectorAll('[data-'+kind+']').forEach(function(b){var on=b.getAttribute('data-'+kind)===val;b.setAttribute('style',on?ON:OFF);b.setAttribute('aria-pressed',on?'true':'false');});
     form.querySelector('input[name="'+kind+'"]').value=val||'';
   }
-  function open(group){wrap.hidden=false;done.hidden=true;if(group)pick('group',group);m.hidden=false;document.body.style.overflow='hidden';}
-  function close(){m.hidden=true;document.body.style.overflow='';}
+  function open(group){if(closing){clearTimeout(closing);closing=0;m.classList.remove('pv-closing');}wrap.hidden=false;done.hidden=true;if(group)pick('group',group);m.hidden=false;document.body.style.overflow='hidden';}
+  var closing=0;
+  function close(){
+    if(m.hidden||closing)return;
+    m.classList.add('pv-closing');
+    closing=setTimeout(function(){m.hidden=true;m.classList.remove('pv-closing');document.body.style.overflow='';closing=0;},250);
+  }
+  document.addEventListener('touchstart',function(){},{passive:true}); // :active на iOS
   document.querySelectorAll('[data-open-form]').forEach(function(b){b.addEventListener('click',function(){open(b.getAttribute('data-open-form'));});});
   m.querySelectorAll('[data-close-form]').forEach(function(b){b.addEventListener('click',close);});
   m.addEventListener('click',function(e){if(e.target===m)close();});
