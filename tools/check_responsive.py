@@ -257,7 +257,7 @@ def run(args):
                         if not args.no_modal and touch:
                             page.evaluate("window.scrollTo(0,0)")
                             page.click("header [data-open-form]")
-                            page.wait_for_timeout(100)
+                            page.wait_for_timeout(900)  # дати модалці доанімуватися
                             page.evaluate(FREEZE_JS)
                             modal = page.evaluate("""() => {
                                 const m = document.querySelector('#signup .pv-modal');
