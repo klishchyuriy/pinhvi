@@ -1,0 +1,78 @@
+---
+/** Головна: лендинг садка. Секції — у src/components, у тому ж порядку, що й на сторінці. */
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import Tapes from '../components/Tapes.astro';
+import About from '../components/About.astro';
+import KidsMarquee from '../components/KidsMarquee.astro';
+import Groups from '../components/Groups.astro';
+import Activities from '../components/Activities.astro';
+import Team from '../components/Team.astro';
+import Schedule from '../components/Schedule.astro';
+import Compensation from '../components/Compensation.astro';
+import Contacts from '../components/Contacts.astro';
+---
+<Base
+  home
+  title="Приватний дитячий садок «Пінгві» — Теремки, Голосіївський район, Київ"
+  description="Приватний дитячий садочок «Пінгві» на Теремках (Голосіївський район, Київ), ЖК Park Land: дві групи для дітей 1,8–6 років, Пн–Пт 8:00–19:00. English, підготовка до школи, музика, здорове харчування, укриття, компенсація від міста, оплата єЯсла."
+  ogTitle="Приватний дитячий садок «Пінгві» — Теремки, Київ"
+  ogDescription="Приватний садочок на Теремках, ЖК Park Land: діти 1,8–6 років, Пн–Пт 8:00–19:00. Тут малюки зростають, творять і дружать."
+  twitterDescription="Приватний садочок на Теремках, ЖК Park Land: діти 1,8–6 років, Пн–Пт 8:00–19:00."
+>
+<Fragment slot="head">
+<script type="application/ld+json" is:inline>
+{
+  "@context": "https://schema.org",
+  "@type": ["Preschool", "ChildCare"],
+  "@id": "https://pinhvi.com.ua/#kindergarten",
+  "name": "Пінгві",
+  "alternateName": "Дитячий садок «Пінгві»",
+  "description": "Приватний дитячий садок повного дня на Теремках (Голосіївський район, Київ), ЖК Park Land. Дві групи для дітей від 1 року 8 місяців до 6 років. Підготовка до школи для старшої групи (4–6 років), приймаємо оплату єЯсла.",
+  "url": "https://pinhvi.com.ua/",
+  "logo": "https://pinhvi.com.ua/assets/logo.png",
+  "image": "https://pinhvi.com.ua/assets/og-image.jpg",
+  "telephone": "+380731641250",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "вул. Практична, 6 (ЖК Park Land)",
+    "addressLocality": "Київ",
+    "addressRegion": "Голосіївський район, Теремки",
+    "addressCountry": "UA"
+  },
+  "areaServed": ["Теремки", "Голосіївський район", "Київ"],
+  "openingHoursSpecification": [{
+    "@type": "OpeningHoursSpecification",
+    "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+    "opens": "08:00",
+    "closes": "19:00"
+  }],
+  "sameAs": ["https://www.instagram.com/pinhvi.ua/"]
+}
+</script>
+</Fragment>
+
+<Hero />
+
+<Tapes />
+
+<About />
+
+<KidsMarquee />
+
+<Groups />
+
+<Activities />
+
+<Team />
+
+<Schedule />
+
+<Compensation />
+
+<Contacts />
+
+<script>
+import '../scripts/photos.ts';
+</script>
+</Base>

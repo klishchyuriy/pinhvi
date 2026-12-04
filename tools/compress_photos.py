@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Стискає фото в assets/photos/: довша сторона до 1600px, розмір до ~300 КБ, без EXIF (геолокації).
+"""Стискає фото в public/assets/photos/ і public/assets/novyny/: довша сторона до 1600px, розмір до ~300 КБ, без EXIF (геолокації).
 
 Обробляє лише те, що потрібно: завеликі, важкі, з EXIF або у форматі, який браузер не покаже
 (HEIC тощо). Вже стиснені фото не чіпає, тож повторний запуск нічого не змінює.
-Якщо файл змінює розширення (PNG/HEIC → JPG), шлях оновлюється в data/photos.json.
+Якщо файл змінює розширення (PNG/HEIC → JPG), шлях оновлюється в public/data/photos.json
+(фото блоків сайту) або в src/content/novyny/*.md (обкладинки й фото новин).
 """
 import io, json, sys
 from pathlib import Path
@@ -16,8 +17,10 @@ except ImportError:
     pass
 
 ROOT = Path(__file__).resolve().parent.parent
-PHOTOS = ROOT / "assets" / "photos"
-DATA = ROOT / "data" / "photos.json"
+PHOTOS = ROOT / "public" / "assets" / "photos"
+DATA = ROOT / "public" / "data" / "photos.json"
+NEWS_PHOTOS = ROOT / "public" / "assets" / "novyny"
+NEWS = ROOT / "src" / "content" / "novyny"
 MAX_W, MAX_BYTES = 1600, 300 * 1024
 EXTS = {".jpg", ".jpeg", ".png", ".webp", ".heic", ".heif", ".gif", ".bmp", ".tif", ".tiff"}
 
@@ -69,11 +72,12 @@ def process(path):
     return target
 
 
-def main():
-    if not PHOTOS.is_dir():
-        return 0
+def compress_dir(folder):
+    """Стискає всі фото в теці. Повертає {старе ім'я: нове} для файлів, що змінили розширення."""
     renamed = {}
-    for p in sorted(PHOTOS.iterdir()):
+    if not folder.is_dir():
+        return renamed
+    for p in sorted(folder.iterdir()):
         if p.is_file() and p.suffix.lower() in EXTS:
             try:
                 t = process(p)
@@ -82,6 +86,11 @@ def main():
                 continue
             if t and t != p:
                 renamed[p.name] = t.name
+    return renamed
+
+
+def main():
+    renamed = compress_dir(PHOTOS)
     if renamed and DATA.exists():
         data = json.loads(DATA.read_text(encoding="utf-8"))
         for slot in data.get("slots", []):
@@ -91,6 +100,14 @@ def main():
                 if name in renamed:
                     photo["src"] = (head + "/" if head or src.startswith("/") else "") + renamed[name]
         DATA.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    renamed = compress_dir(NEWS_PHOTOS)
+    if renamed and NEWS.is_dir():
+        for md in sorted(NEWS.glob("*.md")):
+            text = orig = md.read_text(encoding="utf-8")
+            for old, new in renamed.items():
+                text = text.replace("assets/novyny/" + old, "assets/novyny/" + new)
+            if text != orig:
+                md.write_text(text, encoding="utf-8")
     return 0
 
 

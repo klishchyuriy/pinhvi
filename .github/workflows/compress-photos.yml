@@ -1,16 +1,18 @@
-# Автоматично стискає нові фото в assets/photos/ (довша сторона до 1600px, ~300 КБ, без EXIF)
-# і комітить результат у ту саму гілку. Коміт від GITHUB_TOKEN не запускає цей workflow знову.
+# Автоматично стискає нові фото (довша сторона до 1600px, ~300 КБ, без EXIF) і комітить результат
+# у ту саму гілку. Коміт від GITHUB_TOKEN не запускає інші workflow, тому деплой після нього
+# запускаємо вручну (workflow_dispatch дозволений і для GITHUB_TOKEN).
 name: Стискання фото
 
 on:
   push:
     paths:
-      - "assets/photos/**"
+      - "public/assets/photos/**"
+      - "public/assets/novyny/**"
   workflow_dispatch:
 
 permissions:
   contents: write
-  pages: write
+  actions: write
 
 concurrency:
   group: compress-photos-${{ github.ref }}
@@ -20,8 +22,8 @@ jobs:
   compress:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - run: pip install pillow pillow-heif
@@ -29,7 +31,7 @@ jobs:
       - name: Коміт стиснених фото
         id: commit
         run: |
-          git add -A assets/photos data/photos.json
+          git add -A public/assets/photos public/assets/novyny public/data/photos.json src/content/novyny
           if git diff --cached --quiet; then echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -37,9 +39,8 @@ jobs:
           git pull --rebase origin "${GITHUB_REF_NAME}"
           git push origin "HEAD:${GITHUB_REF_NAME}"
           echo "changed=true" >> "$GITHUB_OUTPUT"
-      - name: Перезібрати GitHub Pages
+      - name: Перезібрати сайт зі стисненими фото
         if: steps.commit.outputs.changed == 'true' && github.ref_name == github.event.repository.default_branch
-        continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds"
+        run: gh workflow run deploy.yml --ref "${GITHUB_REF_NAME}"

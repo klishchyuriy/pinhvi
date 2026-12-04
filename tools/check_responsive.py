@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Адаптивність «Пінгві»: full-page скріни і автоматичні перевірки.
 
+Перевіряє зібраний сайт: спершу `npm run build`, скрипт сам роздає dist/ через HTTP.
+
 Запуск (з кореня репозиторію):
     python3 -m venv tools/.venv
     tools/.venv/bin/pip install playwright pillow
@@ -8,6 +10,8 @@
     tools/.venv/bin/python tools/check_responsive.py --out tools/screens/after
 
 Опції:
+    --url http://localhost:4321/  перевірити вже запущений сайт замість dist/
+    --page /novyny/             інша сторінка (шлях від кореня), за замовчуванням головна
     --engines chromium,webkit   рушії
     --widths 320,375            лише ці ширини
     --schemes light,dark        режими
@@ -35,7 +39,8 @@ from collections import defaultdict
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-PAGE_URL = (ROOT / "index.html").as_uri()
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from static_server import serve  # noqa: E402
 
 # ширина -> висота в портретній орієнтації (типові пристрої)
 WIDTHS = {
@@ -279,7 +284,7 @@ def run(args):
                             device_scale_factor=args.dpr,
                         )
                         page = ctx.new_page()
-                        page.goto(PAGE_URL, wait_until="load")
+                        page.goto(args.page_url, wait_until="load")
                         page.add_style_tag(content=FREEZE_CSS)
                         page.evaluate("document.fonts.ready")
                         page.wait_for_timeout(300)
@@ -373,4 +378,14 @@ if __name__ == "__main__":
     ap.add_argument("--portrait-only", action="store_true")
     ap.add_argument("--no-shots", action="store_true")
     ap.add_argument("--no-modal", action="store_true")
-    sys.exit(run(ap.parse_args()))
+    ap.add_argument("--url", default="", help="адреса запущеного сайту; без неї роздаємо dist/")
+    ap.add_argument("--page", default="/", help="шлях сторінки від кореня сайту")
+    a = ap.parse_args()
+    if a.url:
+        a.page_url = a.url.rstrip("/") + a.page
+        sys.exit(run(a))
+    if not (ROOT / "dist" / "index.html").exists():
+        sys.exit("Немає dist/index.html: спершу зберіть сайт (npm run build)")
+    with serve(ROOT / "dist") as base:
+        a.page_url = base.rstrip("/") + a.page
+        sys.exit(run(a))

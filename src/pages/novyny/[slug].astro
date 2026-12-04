@@ -1,0 +1,44 @@
+---
+/** Сторінка однієї новини: /novyny/<id>/ */
+import type { GetStaticPaths } from 'astro';
+import Base from '../../layouts/Base.astro';
+import { render } from 'astro:content';
+import { getNews, formatDate, isoDate, summary, type News } from '../../lib/news';
+
+export const getStaticPaths = (async () => {
+  const news = await getNews();
+  return news.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}) satisfies GetStaticPaths;
+
+const { entry } = Astro.props as { entry: News };
+const { Content } = await render(entry);
+const { title, date, cover, coverAlt } = entry.data;
+const description = summary(entry);
+const url = new URL(Astro.url.pathname, 'https://pinhvi.com.ua').href;
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'NewsArticle',
+  headline: title,
+  description,
+  datePublished: isoDate(date),
+  url,
+  mainEntityOfPage: url,
+  image: new URL(cover || '/assets/og-image.jpg', 'https://pinhvi.com.ua').href,
+  inLanguage: 'uk',
+  publisher: { '@id': 'https://pinhvi.com.ua/#kindergarten', '@type': ['Preschool', 'ChildCare'], name: 'Пінгві', logo: 'https://pinhvi.com.ua/assets/logo.png' },
+};
+---
+<Base title={`${title} — новини садка «Пінгві»`} ogTitle={title} description={description} ogType="article" image={cover || undefined} imageAlt={coverAlt || title}>
+<script slot="head" type="application/ld+json" set:html={JSON.stringify(ld)} />
+<main class="pv-wrap" style="max-width: 860px; margin: 0 auto; padding: 48px clamp(16px, 4vw, 28px) 72px; display: flex; flex-direction: column; gap: 28px">
+<a href="/novyny/" class="pv-news-back" style="align-self: flex-start; font-weight: 700; font-size: 15px; color: var(--fg-link, #1B5E96); text-decoration: none">← Новини</a>
+<header style="display: flex; flex-direction: column; gap: 14px">
+<time datetime={isoDate(date)} style="font-weight: 700; font-size: 13px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--fg-link, #1B5E96)">{formatDate(date)}</time>
+<h1 style="margin: 0; font-family: 'Comfortaa', sans-serif; font-weight: 700; font-size: clamp(30px, 4vw, 48px); line-height: 1.12; letter-spacing: -0.5px">{title}</h1>
+</header>
+{cover && <img src={cover} alt={coverAlt || ''} decoding="async" style="display: block; width: 100%; max-height: 520px; object-fit: cover; object-position: 50% 20%; border-radius: 28px; background: var(--bg-blue, #DDEEF9)">}
+<article class="pv-prose">
+<Content />
+</article>
+</main>
+</Base>

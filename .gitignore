@@ -5,3 +5,6 @@ worker/.dev.vars
 worker/.dev.vars.*
 worker/.wrangler/
 worker/node_modules/
+node_modules/
+dist/
+.astro/
