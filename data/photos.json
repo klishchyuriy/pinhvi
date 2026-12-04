@@ -67,7 +67,7 @@
         {
           "src": "/assets/photos/hotuiemo-sami-3.jpg",
           "alt": "Хлопчик викладає круасани на деко",
-          "focusY": "низ",
+          "focusY": "центр",
           "focusX": "центр"
         },
         {
@@ -181,7 +181,7 @@
         {
           "src": "/assets/photos/litnii-tabir-3.jpg",
           "alt": "Діти катаються на каруселі на майданчику",
-          "focusY": "низ",
+          "focusY": "центр",
           "focusX": "центр"
         }
       ]
