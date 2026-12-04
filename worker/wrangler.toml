@@ -8,7 +8,8 @@ workers_dev = true
 # і НІКОЛИ не записуються в цей файл.
 
 [vars]
-ALLOWED_ORIGIN = "https://klishchyuriy.github.io"
+# Кілька сайтів — через кому
+ALLOWED_ORIGIN = "https://pinhvi.com.ua,https://www.pinhvi.com.ua,https://klishchyuriy.github.io"
 
 # Не більше 3 заявок на хвилину з однієї IP-адреси
 [[ratelimits]]
