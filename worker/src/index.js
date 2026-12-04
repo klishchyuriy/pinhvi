@@ -1,15 +1,34 @@
 /**
- * Приймає заявки з форми «Запис на екскурсію» і пересилає їх у Telegram-групу адміністрації.
+ * Приймає заявки з форми «Запис на екскурсію», зберігає їх у D1 і пересилає в Telegram-групу
+ * адміністрації з кнопками статусів; нагадує про неопрацьовані заявки, стежить за сайтом
+ * і віддає дані для щотижневого звіту.
  *
  * Секрети (лише через `npx wrangler secret put`, ніколи не в коді й не в git):
- *   TELEGRAM_BOT_TOKEN — токен бота @pinhvi_zayavky_bot
- *   TELEGRAM_CHAT_ID   — id групи «Заявки Пінгві»
- * Змінні (wrangler.toml): ALLOWED_ORIGIN — сайти (через кому), з яких браузер може надсилати форму.
- * Прив'язка FORM_LIMITER (wrangler.toml) — обмеження частоти запитів з однієї IP-адреси.
+ *   TELEGRAM_BOT_TOKEN      — токен бота @pinhvi_zayavky_bot
+ *   TELEGRAM_CHAT_ID        — id групи «Заявки Пінгві»
+ *   TELEGRAM_WEBHOOK_SECRET — секрет, з яким Telegram надсилає натискання кнопок (scripts/set-webhook.sh)
+ *   REPORT_TOKEN            — ключ щотижневого звіту (scripts/report/ у корені репозиторію)
+ * Змінні (wrangler.toml): ALLOWED_ORIGIN — сайти (через кому), з яких браузер може надсилати форму;
+ *   SITE_URL — сторінка, яку перевіряємо раз на 10 хвилин.
+ * Прив'язки (wrangler.toml): FORM_LIMITER — обмеження частоти запитів з однієї IP-адреси; DB — база D1.
+ *
+ * Маршрути:
+ *   POST /telegram/webhook          — натискання кнопок (лише із секретним заголовком і лише з нашої групи)
+ *   GET  /report/summary, POST /report/send — для звіту (лише з REPORT_TOKEN)
+ *   усе інше                        — форма заявки, як і раніше
  */
 
+import { formatMessage, leadMessage, statusKeyboard } from './message.js';
+import { tg } from './telegram.js';
+import { createLead, attachMessage, dropLead, handleCallback, sendReminders, deleteOldPersonalData } from './crm.js';
+import { checkSite, pruneSiteChecks } from './monitor.js';
+import { handleReport, safeEqual } from './report.js';
+
+export { formatMessage };
+
 const MAX_BODY_BYTES = 16 * 1024;
-const TELEGRAM_TIMEOUT_MS = 10000;
+const MAX_WEBHOOK_BYTES = 64 * 1024;
+const CLEANUP_CRON = '30 1 * * *';
 
 const GROUPS = ['Молодша', 'Старша', 'Ще не знаю'];
 const TIMES = ['Зранку', 'Вдень', 'Ввечері'];
@@ -26,62 +45,130 @@ export function parseOrigins(value) {
 
 export default {
   async fetch(request, env) {
-    const allowedOrigins = parseOrigins(env.ALLOWED_ORIGIN);
-    const origin = request.headers.get('Origin');
-    const originOk = origin !== null && allowedOrigins.includes(origin);
-    // Повертаємо саме той origin, з якого прийшов запит (CORS дозволяє лише одне значення).
-    const cors = { 'Access-Control-Allow-Origin': originOk ? origin : allowedOrigins[0], Vary: 'Origin' };
+    const { pathname } = new URL(request.url);
+    if (pathname === '/telegram/webhook') return handleWebhook(request, env);
+    if (pathname === '/report/summary' || pathname === '/report/send') return handleReport(request, env, pathname);
+    return handleForm(request, env);
+  },
 
-    if (request.method === 'OPTIONS') {
-      if (!originOk) return new Response(null, { status: 403, headers: { Vary: 'Origin' } });
-      return new Response(null, {
-        status: 204,
-        headers: {
-          ...cors,
-          'Access-Control-Allow-Methods': 'POST, OPTIONS',
-          'Access-Control-Allow-Headers': 'Content-Type, Accept',
-          'Access-Control-Max-Age': '86400',
-        },
-      });
+  async scheduled(event, env) {
+    if (!env.DB) {
+      console.error('config_error: немає прив’язки DB (D1) у wrangler.toml');
+      return;
     }
-
-    if (request.method !== 'POST') {
-      return json({ ok: false, error: 'method_not_allowed' }, 405, { ...cors, Allow: 'POST, OPTIONS' });
+    const now = Date.now();
+    if (event.cron === CLEANUP_CRON) {
+      await runSafe('pii_cleanup', () => deleteOldPersonalData(env, now));
+      await runSafe('prune_site_checks', () => pruneSiteChecks(env, now));
+      return;
     }
-
-    // Браузер завжди надсилає Origin у крос-доменному POST; чужі сайти й «голі» запити відсіюємо.
-    if (!originOk) return json({ ok: false, error: 'forbidden_origin' }, 403, cors);
-
-    const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
-    if (!(await allowRequest(env, ip))) {
-      return json({ ok: false, error: 'too_many_requests' }, 429, { ...cors, 'Retry-After': '60' });
-    }
-
-    let data;
-    try {
-      data = await readBody(request);
-    } catch (e) {
-      const tooLarge = e && e.message === 'too_large';
-      return json({ ok: false, error: tooLarge ? 'too_large' : 'bad_request' }, tooLarge ? 413 : 400, cors);
-    }
-
-    // Поле-пастка: людина його не бачить і не заповнює. Боту відповідаємо «успіхом», щоб не підказувати.
-    if (data.website) return json({ ok: true }, 200, cors);
-
-    const { fields, errors } = validate(data);
-    if (errors.length) return json({ ok: false, error: 'invalid', fields: errors }, 400, cors);
-
-    if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) {
-      console.error('config_error: TELEGRAM_BOT_TOKEN або TELEGRAM_CHAT_ID не задані (npx wrangler secret put …)');
-      return json({ ok: false, error: 'not_configured' }, 500, cors);
-    }
-
-    const sent = await sendToTelegram(env, formatMessage(fields));
-    if (!sent) return json({ ok: false, error: 'delivery_failed' }, 502, cors);
-
-    return json({ ok: true }, 200, cors);
+    await Promise.all([
+      runSafe('reminders', () => sendReminders(env, now)),
+      runSafe('site_check', () => checkSite(env, now)),
+    ]);
   },
 };
+
+async function runSafe(name, fn) {
+  try {
+    await fn();
+  } catch (e) {
+    console.error('scheduled_error', name, String(e));
+  }
+}
+
+/* ---------- webhook Telegram ---------- */
+
+async function handleWebhook(request, env) {
+  if (request.method !== 'POST') return new Response('method not allowed', { status: 405 });
+  const expected = String(env.TELEGRAM_WEBHOOK_SECRET || '').trim();
+  const got = request.headers.get('X-Telegram-Bot-Api-Secret-Token') || '';
+  if (!expected || !(await safeEqual(got, expected))) {
+    console.warn('webhook_forbidden');
+    return new Response('forbidden', { status: 403 });
+  }
+  let update;
+  try {
+    const buf = await request.arrayBuffer();
+    if (buf.byteLength > MAX_WEBHOOK_BYTES) return new Response('ok');
+    update = JSON.parse(new TextDecoder().decode(buf));
+  } catch {
+    return new Response('ok');
+  }
+  // Завжди 200: інакше Telegram повторюватиме той самий update.
+  try {
+    await handleCallback(env, update);
+  } catch (e) {
+    console.error('webhook_error', String(e));
+  }
+  return new Response('ok');
+}
+
+/* ---------- форма ---------- */
+
+async function handleForm(request, env) {
+  const allowedOrigins = parseOrigins(env.ALLOWED_ORIGIN);
+  const origin = request.headers.get('Origin');
+  const originOk = origin !== null && allowedOrigins.includes(origin);
+  // Повертаємо саме той origin, з якого прийшов запит (CORS дозволяє лише одне значення).
+  const cors = { 'Access-Control-Allow-Origin': originOk ? origin : allowedOrigins[0], Vary: 'Origin' };
+
+  if (request.method === 'OPTIONS') {
+    if (!originOk) return new Response(null, { status: 403, headers: { Vary: 'Origin' } });
+    return new Response(null, {
+      status: 204,
+      headers: {
+        ...cors,
+        'Access-Control-Allow-Methods': 'POST, OPTIONS',
+        'Access-Control-Allow-Headers': 'Content-Type, Accept',
+        'Access-Control-Max-Age': '86400',
+      },
+    });
+  }
+
+  if (request.method !== 'POST') {
+    return json({ ok: false, error: 'method_not_allowed' }, 405, { ...cors, Allow: 'POST, OPTIONS' });
+  }
+
+  // Браузер завжди надсилає Origin у крос-доменному POST; чужі сайти й «голі» запити відсіюємо.
+  if (!originOk) return json({ ok: false, error: 'forbidden_origin' }, 403, cors);
+
+  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+  if (!(await allowRequest(env, ip))) {
+    return json({ ok: false, error: 'too_many_requests' }, 429, { ...cors, 'Retry-After': '60' });
+  }
+
+  let data;
+  try {
+    data = await readBody(request);
+  } catch (e) {
+    const tooLarge = e && e.message === 'too_large';
+    return json({ ok: false, error: tooLarge ? 'too_large' : 'bad_request' }, tooLarge ? 413 : 400, cors);
+  }
+
+  // Поле-пастка: людина його не бачить і не заповнює. Боту відповідаємо «успіхом», щоб не підказувати.
+  if (data.website) return json({ ok: true }, 200, cors);
+
+  const { fields, errors } = validate(data);
+  if (errors.length) return json({ ok: false, error: 'invalid', fields: errors }, 400, cors);
+
+  if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) {
+    console.error('config_error: TELEGRAM_BOT_TOKEN або TELEGRAM_CHAT_ID не задані (npx wrangler secret put …)');
+    return json({ ok: false, error: 'not_configured' }, 500, cors);
+  }
+
+  // Спершу зберігаємо в D1 (щоб мати id для кнопок). Якщо база недоступна — заявка все одно піде в групу, без кнопок.
+  const lead = await createLead(env, fields, Date.now());
+  const sent = await sendToTelegram(env, lead ? leadMessage(lead) : formatMessage(fields),
+    lead ? statusKeyboard(lead.id) : null);
+  if (!sent) {
+    if (lead) await dropLead(env, lead.id);
+    return json({ ok: false, error: 'delivery_failed' }, 502, cors);
+  }
+  if (lead) await attachMessage(env, lead.id, sent.chat ? sent.chat.id : env.TELEGRAM_CHAT_ID, sent.message_id);
+
+  return json({ ok: true }, 200, cors);
+}
 
 function json(body, status, headers) {
   return new Response(JSON.stringify(body), {
@@ -197,58 +284,23 @@ export function validate(data) {
 
 /* ---------- Telegram ---------- */
 
-function esc(s) {
-  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-}
-
-export function formatMessage(f) {
-  const or = (v) => (v ? esc(v) : '—');
-  return [
-    '🐧 <b>Нова заявка на екскурсію</b>',
-    '',
-    `<b>Ім’я:</b> ${esc(f.parent)}`,
-    `<b>Телефон:</b> ${esc(f.phone)}`,
-    `<b>Дитина:</b> ${or(f.child)}`,
-    `<b>Група:</b> ${or(f.group)}`,
-    `<b>Зручний час:</b> ${or(f.time)}`,
-    `<b>Коментар:</b> ${or(f.comment)}`,
-  ].join('\n');
-}
-
-async function sendToTelegram(env, text) {
-  const url = `https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`;
-  let res, body;
-  try {
-    res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        chat_id: env.TELEGRAM_CHAT_ID,
-        text,
-        parse_mode: 'HTML',
-        link_preview_options: { is_disabled: true },
-      }),
-      signal: AbortSignal.timeout(TELEGRAM_TIMEOUT_MS),
-    });
-    body = await res.json().catch(() => null);
-  } catch (e) {
-    console.error('telegram_network_error', String(e && e.name === 'TimeoutError' ? 'timeout' : e));
-    return false;
-  }
-
-  if (!res.ok || !body || !body.ok) {
-    const migrate = body && body.parameters && body.parameters.migrate_to_chat_id;
-    console.error('telegram_error', res.status, body && body.description,
-      migrate ? `група стала супергрупою, новий chat_id: ${migrate}` : '');
-    return false;
-  }
+/** Надсилає заявку в групу. Повертає надіслане повідомлення або null. */
+async function sendToTelegram(env, text, keyboard) {
+  const sent = await tg(env, 'sendMessage', {
+    chat_id: env.TELEGRAM_CHAT_ID,
+    text,
+    parse_mode: 'HTML',
+    link_preview_options: { is_disabled: true },
+    ...(keyboard ? { reply_markup: keyboard } : {}),
+  });
+  if (!sent.ok) return null;
 
   // Без персональних даних: лише підтвердження доставки.
-  const m = body.result || {};
+  const m = sent.result || {};
   console.log('telegram_sent', JSON.stringify({
     message_id: m.message_id,
     chat: m.chat && m.chat.title,
-    entities: (m.entities || []).map((e) => e.type),
+    buttons: Boolean(keyboard),
   }));
-  return true;
+  return m;
 }
