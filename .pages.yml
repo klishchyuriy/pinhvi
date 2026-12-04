@@ -19,8 +19,8 @@ content:
         label: Блоки
         type: object
         list:
-          min: 14
-          max: 14
+          min: 15
+          max: 15
           collapsible:
             collapsed: true
             summary: '{caption}'
