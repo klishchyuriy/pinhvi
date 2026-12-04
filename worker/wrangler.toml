@@ -3,19 +3,35 @@ main = "src/index.js"
 compatibility_date = "2026-11-01"
 workers_dev = true
 
-# Секрети TELEGRAM_BOT_TOKEN і TELEGRAM_CHAT_ID задаються лише командою
+# Секрети задаються лише командою
 #   npx wrangler secret put <НАЗВА>
-# і НІКОЛИ не записуються в цей файл.
+# і НІКОЛИ не записуються в цей файл:
+#   TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, TELEGRAM_WEBHOOK_SECRET, REPORT_TOKEN
 
 [vars]
 # Кілька сайтів — через кому
 ALLOWED_ORIGIN = "https://pinhvi.com.ua,https://www.pinhvi.com.ua,https://klishchyuriy.github.io"
+# Сторінка, яку Worker перевіряє раз на 10 хвилин
+SITE_URL = "https://pinhvi.com.ua/"
 
 # Не більше 3 заявок на хвилину з однієї IP-адреси
 [[ratelimits]]
 name = "FORM_LIMITER"
 namespace_id = "1001"
 simple = { limit = 3, period = 60 }
+
+# Заявки, статуси й перевірки сайту. Таблиці — у migrations/.
+[[d1_databases]]
+binding = "DB"
+database_name = "pinhvi-crm"
+database_id = "4267f6f1-850b-41b2-aeff-28ae807f8413"
+migrations_dir = "migrations"
+
+[triggers]
+crons = [
+  "*/10 * * * *",  # нагадування про заявки й перевірка сайту
+  "30 1 * * *",    # щоночі: видалення персональних даних старших за 12 місяців
+]
 
 [observability]
 enabled = true

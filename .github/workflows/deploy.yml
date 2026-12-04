@@ -8,6 +8,8 @@ on:
     branches: [main]
     paths-ignore:
       - "worker/**"
+      - "scripts/**"
+      - ".github/workflows/weekly-report.yml"
   workflow_dispatch:
 
 permissions:

@@ -1,0 +1,42 @@
+# Щотижневий звіт «🐧 Тиждень у Пінгві» в Telegram-групу «Заявки Пінгві».
+# Щопонеділка о 9:00 за Києвом і вручну (Actions → «Щотижневий звіт» → Run workflow).
+# Розклад і кнопка ручного запуску працюють лише для файлу в main.
+# Секрети: REPORT_TOKEN (той самий, що у Worker), GSC_SERVICE_ACCOUNT_JSON (ключ сервісного акаунта Google).
+name: Щотижневий звіт
+
+on:
+  schedule:
+    - cron: "0 9 * * 1"
+      timezone: "Europe/Kyiv"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Лише показати текст у лозі, у групу не надсилати"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: weekly-report
+  cancel-in-progress: false
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: scripts/report/requirements.txt
+      - run: pip install -r scripts/report/requirements.txt
+      - run: python -m unittest discover -s scripts/report
+      - name: Звіт
+        env:
+          REPORT_TOKEN: ${{ secrets.REPORT_TOKEN }}
+          GSC_SERVICE_ACCOUNT_JSON: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
+        run: python scripts/report/report.py ${{ inputs.dry_run && '--dry-run' || '' }}
