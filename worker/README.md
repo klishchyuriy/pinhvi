@@ -7,7 +7,8 @@ Cloudflare Worker `pinhvi-zayavky` приймає форму «Запис на �
   `child`, `group` (Молодша / Старша / Ще не знаю), `time` (Зранку / Вдень / Ввечері), `comment`.
 - Захист: поле-пастка `website` (заповнене — заявка мовчки відкидається), не більше 3 запитів
   на хвилину з однієї IP-адреси (прив’язка `FORM_LIMITER`), запити приймаються лише з
-  `ALLOWED_ORIGIN` = `https://klishchyuriy.github.io` (CORS і перевірка заголовка `Origin`).
+  сайтів у `ALLOWED_ORIGIN` (через кому): `https://pinhvi.com.ua`, `https://www.pinhvi.com.ua`,
+  `https://klishchyuriy.github.io` (CORS і перевірка заголовка `Origin`).
 - Відповідь: `{"ok":true}` або `{"ok":false,"error":"…"}` з кодом 400 / 403 / 413 / 429 / 500 / 502.
 
 ## Секрети

@@ -4,7 +4,7 @@
  * Секрети (лише через `npx wrangler secret put`, ніколи не в коді й не в git):
  *   TELEGRAM_BOT_TOKEN — токен бота @pinhvi_zayavky_bot
  *   TELEGRAM_CHAT_ID   — id групи «Заявки Пінгві»
- * Змінні (wrangler.toml): ALLOWED_ORIGIN — єдиний сайт, з якого браузер може надсилати форму.
+ * Змінні (wrangler.toml): ALLOWED_ORIGIN — сайти (через кому), з яких браузер може надсилати форму.
  * Прив'язка FORM_LIMITER (wrangler.toml) — обмеження частоти запитів з однієї IP-адреси.
  */
 
@@ -14,15 +14,26 @@ const TELEGRAM_TIMEOUT_MS = 10000;
 const GROUPS = ['Молодша', 'Старша', 'Ще не знаю'];
 const TIMES = ['Зранку', 'Вдень', 'Ввечері'];
 const MAX_LEN = { parent: 100, phone: 40, child: 120, group: 20, time: 20, comment: 1000 };
+const DEFAULT_ORIGINS = 'https://pinhvi.com.ua,https://www.pinhvi.com.ua,https://klishchyuriy.github.io';
+
+/** Розбирає ALLOWED_ORIGIN («https://a, https://b») на список origin без зайвих пробілів і «/» у кінці. */
+export function parseOrigins(value) {
+  return String(value || DEFAULT_ORIGINS)
+    .split(',')
+    .map((o) => o.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+}
 
 export default {
   async fetch(request, env) {
-    const allowedOrigin = env.ALLOWED_ORIGIN || 'https://klishchyuriy.github.io';
+    const allowedOrigins = parseOrigins(env.ALLOWED_ORIGIN);
     const origin = request.headers.get('Origin');
-    const cors = { 'Access-Control-Allow-Origin': allowedOrigin, Vary: 'Origin' };
+    const originOk = origin !== null && allowedOrigins.includes(origin);
+    // Повертаємо саме той origin, з якого прийшов запит (CORS дозволяє лише одне значення).
+    const cors = { 'Access-Control-Allow-Origin': originOk ? origin : allowedOrigins[0], Vary: 'Origin' };
 
     if (request.method === 'OPTIONS') {
-      if (origin !== allowedOrigin) return new Response(null, { status: 403, headers: { Vary: 'Origin' } });
+      if (!originOk) return new Response(null, { status: 403, headers: { Vary: 'Origin' } });
       return new Response(null, {
         status: 204,
         headers: {
@@ -39,7 +50,7 @@ export default {
     }
 
     // Браузер завжди надсилає Origin у крос-доменному POST; чужі сайти й «голі» запити відсіюємо.
-    if (origin !== allowedOrigin) return json({ ok: false, error: 'forbidden_origin' }, 403, cors);
+    if (!originOk) return json({ ok: false, error: 'forbidden_origin' }, 403, cors);
 
     const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
     if (!(await allowRequest(env, ip))) {
