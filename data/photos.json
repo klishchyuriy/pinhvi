@@ -5,15 +5,15 @@
       "caption": "Експерименти",
       "photos": [
         {
-          "src": "/assets/photos/eksperymenty-1.jpg",
-          "alt": "Діти дмуть у трубочки й роблять гору мильної піни",
+          "src": "/assets/photos/eksperymenty-2.jpg",
+          "alt": "Малюки граються з пухнастою білою піною",
           "focusY": "центр",
           "focusX": "центр"
         },
         {
-          "src": "/assets/photos/eksperymenty-2.jpg",
-          "alt": "Малюки граються з пухнастою білою піною",
-          "focusY": "верх",
+          "src": "/assets/photos/eksperymenty-1.jpg",
+          "alt": "Діти дмуть у трубочки й роблять гору мильної піни",
+          "focusY": "центр",
           "focusX": "центр"
         },
         {
@@ -55,7 +55,7 @@
         {
           "src": "/assets/photos/hotuiemo-sami-1.jpg",
           "alt": "Піца, яку діти приготували самі",
-          "focusY": "верх",
+          "focusY": "центр",
           "focusX": "центр"
         },
         {
@@ -67,7 +67,7 @@
         {
           "src": "/assets/photos/hotuiemo-sami-3.jpg",
           "alt": "Хлопчик викладає круасани на деко",
-          "focusY": "верх",
+          "focusY": "низ",
           "focusX": "центр"
         },
         {
@@ -97,25 +97,25 @@
         {
           "src": "/assets/photos/sensoryka-1.jpg",
           "alt": "Малюки граються з піском у сенсорній коробці",
-          "focusY": "верх",
+          "focusY": "центр",
           "focusX": "центр"
         },
         {
           "src": "/assets/photos/sensoryka-2.jpg",
           "alt": "Діти сидять колом біля сенсорної коробки",
-          "focusY": "центр",
+          "focusY": "низ",
           "focusX": "центр"
         },
         {
           "src": "/assets/photos/sensoryka-3.jpg",
           "alt": "Діти граються з машинками в кінетичному піску",
-          "focusY": "верх",
+          "focusY": "центр",
           "focusX": "центр"
         },
         {
           "src": "/assets/photos/sensoryka-4.jpg",
           "alt": "Малюки граються з водою на килимі",
-          "focusY": "верх",
+          "focusY": "центр",
           "focusX": "центр"
         }
       ]
@@ -133,13 +133,13 @@
         {
           "src": "/assets/photos/tvorchist-2.jpg",
           "alt": "Хлопчики малюють фарбами на мольберті",
-          "focusY": "верх",
+          "focusY": "низ",
           "focusX": "центр"
         },
         {
           "src": "/assets/photos/tvorchist-3.jpg",
           "alt": "Малюки ліплять з тіста",
-          "focusY": "центр",
+          "focusY": "низ",
           "focusX": "центр"
         },
         {
@@ -157,7 +157,7 @@
         {
           "src": "/assets/photos/tvorchist-6.jpg",
           "alt": "Малюки граються з великим конструктором",
-          "focusY": "верх",
+          "focusY": "центр",
           "focusX": "центр"
         }
       ]
@@ -169,19 +169,19 @@
         {
           "src": "/assets/photos/litnii-tabir-1.jpg",
           "alt": "Діти купаються в басейні у дворі",
-          "focusY": "центр",
-          "focusX": "центр"
+          "focusY": "низ",
+          "focusX": "ліворуч"
         },
         {
           "src": "/assets/photos/litnii-tabir-2.jpg",
           "alt": "Малюки граються в басейні влітку",
-          "focusY": "центр",
+          "focusY": "низ",
           "focusX": "центр"
         },
         {
           "src": "/assets/photos/litnii-tabir-3.jpg",
           "alt": "Діти катаються на каруселі на майданчику",
-          "focusY": "верх",
+          "focusY": "низ",
           "focusX": "центр"
         }
       ]
