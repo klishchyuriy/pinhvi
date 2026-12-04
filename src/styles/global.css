@@ -1,0 +1,275 @@
+body{margin:0;background:#F4F9FD}
+a{color:#1B5E96}a:hover{color:#0F2B46}
+@property --pv-n{syntax:'<integer>';initial-value:0;inherits:false}
+@property --pv-a{syntax:'<angle>';initial-value:0deg;inherits:false}
+@keyframes pv-float{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-20px) rotate(2deg)}}
+@keyframes pv-spin{to{transform:rotate(360deg)}}
+@keyframes pv-snow{0%{transform:translate3d(0,-40px,0) rotate(0);opacity:0}12%{opacity:1}88%{opacity:1}100%{transform:translate3d(60px,900px,0) rotate(260deg);opacity:0}}
+@keyframes pv-kin{to{transform:translateX(-50%)}}
+.pv-kin{display:flex;width:max-content;animation:pv-kin 36s linear infinite}
+.pv-kin-rev{display:flex;width:max-content;animation:pv-kin 44s linear infinite reverse}
+@keyframes pv-orbit{to{transform:rotate(360deg)}}
+.pv-orbit{animation:pv-orbit 14s linear infinite}
+@keyframes pv-line{to{transform:translateY(0)}}
+@keyframes pv-up{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+@keyframes pv-pop{from{opacity:0;transform:scale(.6) rotate(-12deg)}to{opacity:1;transform:none}}
+@keyframes pv-marquee{to{transform:translateX(-50%)}}
+@keyframes pv-pulse{0%{box-shadow:0 0 0 0 rgba(46,158,91,.55)}100%{box-shadow:0 0 0 12px rgba(46,158,91,0)}}
+@keyframes pv-shine{0%{transform:translateX(0) skewX(-20deg);opacity:0}6%{opacity:1}40%{opacity:1}48%,100%{transform:translateX(720%) skewX(-20deg);opacity:0}}
+@keyframes pv-draw{to{stroke-dashoffset:0}}
+@keyframes pv-count{to{--pv-n:11}}
+@keyframes pv-rot{to{--pv-a:360deg}}
+@keyframes pv-ping{0%{transform:scale(.4);opacity:.8}100%{transform:scale(2.6);opacity:0}}
+@keyframes pv-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes pv-wordmark{to{transform:translateX(-50%)}}
+@keyframes pv-tilt{from{opacity:0;transform:perspective(1000px) rotateX(18deg) translateY(70px) scale(.95)}to{opacity:1;transform:none}}
+@keyframes pv-slide-l{from{transform:translateX(6%)}to{transform:translateX(-36%)}}
+@keyframes pv-slide-r{from{transform:translateX(-36%)}to{transform:translateX(6%)}}
+@keyframes pv-hero-out{to{opacity:.2;transform:scale(.94) translateY(-50px)}}
+@keyframes pv-grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes pv-fade{from{opacity:0}to{opacity:1}}
+@keyframes pv-modal{from{opacity:0;transform:translateY(40px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes pv-fade-out{to{opacity:0}}
+@keyframes pv-modal-out{to{opacity:0;transform:translateY(24px) scale(.96)}}
+@keyframes pv-check{to{stroke-dashoffset:0}}
+/* Режим дня: лінія заливається, крапки загоряються, рядки виїжджають */
+@keyframes pv-tl-fill{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes pv-tl-dot{0%{background:var(--bg-card,#FFFFFF);border-color:var(--bd-blue,#A9CDEA);transform:scale(1);box-shadow:0 0 0 0 rgba(242,160,61,0)}
+45%{background:#F2A03D;border-color:#F2A03D;transform:scale(1.7);box-shadow:0 0 0 7px rgba(242,160,61,.3),0 0 16px 4px rgba(242,160,61,.5)}
+100%{background:#F2A03D;border-color:#F2A03D;transform:scale(1);box-shadow:0 0 0 4px rgba(242,160,61,.2),0 0 10px 2px rgba(242,160,61,.45)}}
+@keyframes pv-tl-key{0%{transform:scale(1);box-shadow:0 0 0 6px rgba(242,160,61,.2)}
+45%{transform:scale(1.5);box-shadow:0 0 0 12px rgba(242,160,61,.35),0 0 30px 8px rgba(242,160,61,.7)}
+100%{transform:scale(1);box-shadow:0 0 0 7px rgba(242,160,61,.3),0 0 22px 6px rgba(242,160,61,.75)}}
+@keyframes pv-tl-row{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+.pv-tl-row > span:first-child{white-space:nowrap}
+.pv-tl-fill{position:absolute;inset:0;border-radius:2px;background:#F2A03D;transform-origin:50% 0;transform:scaleY(0);box-shadow:0 0 12px 1px rgba(242,160,61,.6)}
+.pv-float{animation:pv-float 7s ease-in-out infinite}
+.pv-ring{animation:pv-spin 40s linear infinite}
+.pv-ring-rev{animation:pv-spin 64s linear infinite reverse}
+.pv-snow{position:absolute;top:0;color:#FFFFFF;animation:pv-snow linear infinite;pointer-events:none}
+.pv-ln{display:block;overflow:hidden;padding-bottom:.42em;margin-bottom:-.34em}
+.pv-ln > span{display:block;transform:translateY(110%);animation:pv-line 1.1s cubic-bezier(.16,1,.3,1) forwards}
+.pv-up{opacity:0;animation:pv-up 1s cubic-bezier(.16,1,.3,1) forwards}
+.pv-pop{opacity:0;animation:pv-pop 1.2s cubic-bezier(.34,1.56,.64,1) forwards}
+.pv-d1{animation-delay:.15s}.pv-d2{animation-delay:.3s}.pv-d3{animation-delay:.45s}.pv-d4{animation-delay:.7s}.pv-d5{animation-delay:.9s}
+.pv-draw{stroke-dasharray:420;stroke-dashoffset:420;animation:pv-draw 1.4s cubic-bezier(.65,0,.35,1) 1.2s forwards}
+.pv-marquee{display:flex;width:max-content;animation:pv-marquee 34s linear infinite}
+.pv-marquee-rev{display:flex;width:max-content;animation:pv-marquee 40s linear infinite reverse}
+.pv-wordmark{display:flex;width:max-content;animation:pv-wordmark 70s linear infinite}
+.pv-dot{animation:pv-pulse 1.8s ease-out infinite}
+.pv-bob{animation:pv-bob 3.5s ease-in-out infinite}
+.pv-count{counter-reset:n var(--pv-n);animation:pv-count 2.2s cubic-bezier(.16,1,.3,1) 1s forwards}
+.pv-count::after{content:counter(n)}
+.pv-glow{background:conic-gradient(from var(--pv-a),#F2A03D,#7FB6E0,#0F2B46,#C7E7F6,#F2A03D);animation:pv-rot 7s linear infinite}
+.pv-ping{transform-box:fill-box;transform-origin:center;animation:pv-ping 2.4s cubic-bezier(.2,.8,.2,1) infinite}
+.pv-ping2{animation-delay:1.2s}
+.pv-btn{position:relative;overflow:hidden;isolation:isolate;border:0;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent;transition:transform .35s cubic-bezier(.16,1,.3,1),box-shadow .35s ease}
+.pv-btn:active{transform:scale(.97);transition-duration:.12s}
+.pv-btn:disabled{cursor:progress;opacity:.8}
+.pv-btn:disabled:active{transform:none}
+a,button{-webkit-tap-highlight-color:transparent}
+/* фокус — кільце через box-shadow: повторює форму кнопки (круглу теж), без квадратного контуру в старшому Safari */
+.pv-btn:focus,.pv-pill:focus{outline:none}
+.pv-btn:focus-visible,.pv-pill:focus-visible{outline:none;box-shadow:0 0 0 3px var(--bg-card,#FFFFFF),0 0 0 6px #1B5E96 !important}
+.pv-btn-shine{-webkit-mask-image:-webkit-radial-gradient(white,black)}
+.pv-btn-shine::after{content:"";position:absolute;top:0;left:-30%;width:22%;height:100%;background:rgba(255,255,255,.38);opacity:0;animation:pv-shine 4.5s cubic-bezier(.45,0,.55,1) infinite;pointer-events:none;will-change:transform,opacity}
+.pv-card{transition:transform .5s cubic-bezier(.16,1,.3,1),box-shadow .5s ease}
+.pv-media{transition:transform 1s cubic-bezier(.16,1,.3,1)}
+/* Hover лише там, де є миша: на телефонах картки й кнопки не «залипають» піднятими після дотику */
+@media (hover: hover) and (pointer: fine){
+.pv-btn:hover{transform:translateY(-3px);box-shadow:0 18px 36px -16px rgba(15,43,70,.5)}
+.pv-btn:disabled:hover{transform:none;box-shadow:none}
+.pv-card:hover{transform:translateY(-8px);box-shadow:0 30px 60px -28px rgba(15,43,70,.4)}
+.pv-card:hover .pv-media{transform:scale(1.05)}
+}
+[hidden]{display:none !important}
+.pv-progress{position:fixed;top:0;left:0;right:0;height:4px;background:#F2A03D;transform-origin:0 50%;transform:scaleX(0);z-index:60}
+.pv-bento{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:240px;gap:18px}
+.pv-nav{display:flex}
+@media (max-width: 640px){
+.pv-tapes{height:150px !important}
+.pv-tape2{top:76px !important}
+.pv-ctas > *{flex:1 1 100%;justify-content:center;padding:0 20px !important;font-size:16px !important}
+}
+@media (max-width: 460px){.pv-brand{display:none}}
+@media (max-width: 1100px){.pv-nav{display:none}}
+.pv-span2{grid-column:span 2}.pv-tall{grid-row:span 2}
+@media (max-width: 900px){.pv-bento{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:210px}}
+@media (max-width: 560px){.pv-bento{grid-template-columns:minmax(0,1fr)}.pv-span2{grid-column:auto}.pv-tall{grid-row:auto}
+/* висока картка на телефоні: вища, а заглушка фото — вгорі, над карткою з підписом */
+.pv-bento{grid-auto-rows:minmax(210px,auto)}
+.pv-tall{min-height:280px}
+.pv-tall .pv-media{align-items:flex-start !important;padding-top:36px;box-sizing:border-box}
+/* «Підготовка до школи»: текст під фото, а не на ньому — картка росте за вмістом */
+.pv-school-media{min-height:190px !important}
+.pv-tall.pv-school .pv-media{align-items:center !important;padding-top:0}
+}
+.pv-in{width:100%;box-sizing:border-box;min-height:52px;border-radius:16px;border:1.5px solid #D4E5F2;background:#F7FBFE;padding:12px 16px;font:500 16px 'Montserrat',sans-serif;color:#0F2B46;transition:border-color .2s,box-shadow .2s}
+.pv-in:focus{outline:none;border-color:#1B5E96;box-shadow:0 0 0 4px rgba(27,94,150,.15);background:#FFFFFF}
+.pv-in::placeholder{color:#7A93AA;opacity:1}
+textarea.pv-in{line-height:1.4;max-height:240px;overflow-y:auto}
+.pv-pill{min-height:46px;padding:0 18px;border-radius:999px;font:700 15px 'Montserrat',sans-serif;cursor:pointer;transition:all .25s ease}
+.pv-overlay{animation:pv-fade .3s ease both}
+.pv-overlay.pv-closing{animation:pv-fade-out .25s ease both}
+.pv-overlay.pv-closing .pv-modal{animation:pv-modal-out .25s ease both}
+html{scrollbar-gutter:stable}
+.pv-modal{animation:pv-modal .55s cubic-bezier(.16,1,.3,1) both}
+.pv-check{stroke-dasharray:60;stroke-dashoffset:60;animation:pv-check .7s cubic-bezier(.65,0,.35,1) .25s forwards}
+@supports (animation-timeline: view()){
+.pv-reveal{animation:pv-up linear both;animation-timeline:view();animation-range:entry 0% entry 50%}
+.pv-tilt{animation:pv-tilt linear both;animation-timeline:view();animation-range:entry 0% entry 55%}
+.pv-slide-l{animation:pv-slide-l linear both;animation-timeline:view();animation-range:cover}
+.pv-slide-r{animation:pv-slide-r linear both;animation-timeline:view();animation-range:cover}
+.pv-hero-out{animation:pv-hero-out linear both;animation-timeline:view();animation-range:exit 0% exit 100%}
+.pv-progress{animation:pv-grow linear both;animation-timeline:scroll(root)}
+/* кінчик заливки йде по лінії на 60% висоти екрана; крапка загоряється, коли він її досягає */
+.pv-timeline-line{view-timeline-name:--pv-tl}
+.pv-tl-fill{animation:pv-tl-fill linear both;animation-timeline:--pv-tl;animation-range:cover 40vh cover calc(100% - 60vh)}
+.pv-tl-dot{animation:pv-tl-dot linear both;animation-timeline:view();animation-range:cover 40vh cover calc(40vh + 56px)}
+.pv-tl-key{animation-name:pv-tl-key}
+.pv-tl-in{animation:pv-tl-row linear both;animation-timeline:view();animation-range:cover 28vh cover calc(40vh + 20px)}
+}
+@supports not (animation-timeline: view()){.pv-progress{display:none}}
+/* Запасний варіант для Safari < 26, iOS 15+ і вбудованих браузерів (Telegram тощо):
+   без animation-timeline поява блоків запускається через IntersectionObserver.
+   Клас .pv-io ставить скрипт у <head>, тож без JS блоки просто видимі. */
+.pv-io .pv-reveal:not(.pv-seen),.pv-io .pv-tilt:not(.pv-seen){opacity:0}
+.pv-io .pv-reveal.pv-seen{animation:pv-up .9s cubic-bezier(.16,1,.3,1) both}
+.pv-io .pv-tilt.pv-seen{animation:pv-tilt 1s cubic-bezier(.16,1,.3,1) both}
+/* Таймлайн без animation-timeline: ті самі keyframes на паузі, скрипт ставить кадр (animation-delay = −прогрес)
+   на кожен скрол — поводиться як scroll-driven версія в обидва боки */
+.pv-io .pv-tl-fill{animation:pv-tl-fill 1s linear both paused}
+.pv-io .pv-tl-dot{animation:pv-tl-dot 1s linear both paused}
+.pv-io .pv-tl-key{animation-name:pv-tl-key}
+.pv-io .pv-tl-in{animation:pv-tl-row 1s linear both paused}
+/* Анімації свідомо показуються всім: prefers-reduced-motion не враховується (рішення власника сайту) */
+
+/* Малі екрани: iPhone 5/SE (320px) і вузькі Android */
+/* Бічні відступи контенту: щонайменше під вирізом / Dynamic Island у горизонтальній орієнтації */
+.pv-wrap{padding-left:max(clamp(16px,4vw,28px),env(safe-area-inset-left)) !important;padding-right:max(clamp(16px,4vw,28px),env(safe-area-inset-right)) !important}
+@media (max-width: 520px){
+#compensation .pv-glow > div{padding:28px 22px !important;gap:28px !important}
+#compensation .pv-btn{flex:1 1 100% !important;justify-content:center;padding:0 20px !important}
+/* час у таймлайні: шрифт 12–14px, колонка = 6em цього шрифту (≈ ширина «13:00–15:00»), лінія під крапками */
+.pv-timeline{--tl-fs:clamp(12px,3.4vw,14px)}
+#schedule ol > li{grid-template-columns:calc(var(--tl-fs) * 6) 18px minmax(0,1fr) !important;gap:10px !important}
+#schedule ol > li > span:first-child{font-size:var(--tl-fs) !important}
+#schedule ol > li > span:last-child{font-size:16px !important}
+#schedule ol{padding-left:4px !important}
+.pv-timeline{padding:18px 16px 18px 0 !important}
+.pv-timeline-line{left:calc(var(--tl-fs) * 6 + 22px) !important}
+}
+/* Сенсорні екрани: зона дотику посилань у контактах і футері не менша за 44×44 */
+@media (max-width: 1023.98px), (pointer: coarse){.pv-tap{display:inline-flex;align-items:center;min-height:44px}}
+@media (max-width: 420px){
+.pv-comp-title{font-size:clamp(24px,8.2vw,32px) !important}
+.pv-glass{left:12px !important;right:12px !important;bottom:12px !important;padding:14px 16px !important;gap:12px !important}
+.pv-glass > span:first-child{min-width:0}
+.pv-glass > span:first-child > span:first-child{font-size:19px !important}
+.pv-group-cta{align-self:stretch !important;width:100%;box-sizing:border-box;justify-content:center}
+}
+@media (max-width: 360px){
+.pv-badge{padding:9px 12px !important;border-radius:16px !important}
+.pv-badge-time{font-size:18px !important}
+}
+/* Телефони: картка «Експерименти» з такою ж компактною плашкою, як інші (назва й іконка, без опису) */
+@media (max-width: 600px){
+.pv-tall .pv-glass{left:16px !important;right:auto !important;bottom:16px !important;max-width:calc(100% - 32px);box-sizing:border-box;flex-direction:row-reverse;justify-content:flex-start !important;gap:8px !important;padding:7px 16px 7px 7px !important;border-radius:999px !important}
+.pv-tall .pv-glass-desc{display:none}
+.pv-tall .pv-glass > span:first-child > span:first-child{font-size:15px !important}
+.pv-tall .pv-glass > span:last-child{width:26px !important;height:26px !important}
+.pv-tall .pv-glass > span:last-child > svg{width:14px;height:14px}
+}
+@media (max-width: 360px){.pv-media .pv-ph-dots{gap:4px;padding:5px 7px}}
+/* Модалка запису на вузьких екранах і зі збільшеним масштабом: більше місця полям, заголовок не під «×» */
+@media (max-width: 420px){
+#signup{padding-left:max(10px,env(safe-area-inset-left)) !important;padding-right:max(10px,env(safe-area-inset-right)) !important}
+.pv-modal{padding:26px 18px 22px !important;border-radius:28px !important}
+.pv-modal-x{right:10px !important;top:10px !important}
+.pv-modal-head{padding-right:46px !important;gap:12px !important}
+.pv-modal-logo{width:44px !important;height:44px !important;flex:0 0 auto}
+.pv-modal-title{font-size:clamp(20px,6.2vw,26px) !important}
+.pv-in{padding-left:14px;padding-right:14px}
+}
+@media (max-width: 300px){
+.pv-modal{padding:22px 14px 18px !important}
+.pv-modal-logo{width:36px !important;height:36px !important}
+.pv-modal-title{font-size:18px !important}
+.pv-in::placeholder{font-size:14px}
+}
+@media (max-width: 260px){.pv-modal-logo{display:none !important}}
+/* Номер телефону ніколи не розривається: якщо не вміщається, переноситься цілим */
+a[href^="tel:"]{white-space:nowrap}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+input,select,textarea,button{font-size:max(16px,1em)}
+/* Фото з data/photos.json (редагуються через Pages CMS): одне фото або карусель як в Instagram на scroll-snap */
+.pv-ph{position:absolute;inset:0;z-index:0;overflow:hidden;border-radius:inherit}
+.pv-ph-host{position:relative;overflow:hidden}
+.pv-ph img{display:block;width:100%;height:100%;object-fit:cover;object-position:center;-webkit-user-drag:none;user-select:none}
+.pv-ph-track{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.pv-ph-track::-webkit-scrollbar{display:none}
+.pv-ph-track > img{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always}
+.pv-ph-track:focus{outline:none}
+.pv-ph-track:focus-visible{outline:3px solid #F2A03D;outline-offset:-3px;border-radius:inherit}
+.pv-ph-dots{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:2;display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:999px;background:rgba(15,43,70,.55);pointer-events:none;transition:bottom .2s ease}
+.pv-ph-dots > span{flex:0 0 auto;width:6px;height:6px;border-radius:50%;background:#F2A03D;opacity:.45;transition:opacity .35s ease,transform .35s cubic-bezier(.16,1,.3,1)}
+.pv-ph-dots > span.pv-on{opacity:1;transform:scale(1.4)}
+/* в аватарках команди — дрібніші */
+/* м'яке затемнення знизу (≈ нижня третина): плашка з підписом і крапки читаються на світлих фото, верх лишається яскравим */
+.pv-media .pv-ph::after{content:"";position:absolute;left:0;right:0;bottom:0;height:42%;z-index:1;pointer-events:none;background:linear-gradient(to top,rgba(15,43,70,.5) 0%,rgba(15,43,70,.36) 30%,rgba(15,43,70,.16) 62%,rgba(15,43,70,0) 100%)}
+.pv-media .pv-ph-dots{left:auto;right:16px;bottom:16px;transform:none}
+.pv-ph-host .pv-ph-dots{bottom:7px;gap:4px;padding:3px 6px}
+.pv-ph-host .pv-ph-dots > span{width:5px;height:5px}
+.pv-ph-nav{display:none;position:absolute;top:50%;z-index:2;width:40px;height:40px;margin-top:-20px;border:0;padding:0;border-radius:50%;background:rgba(255,255,255,.92);color:#0F2B46;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 18px -8px rgba(15,43,70,.6);opacity:0;transition:opacity .25s ease,transform .25s ease}
+.pv-ph-prev{left:12px}.pv-ph-next{right:12px}
+.pv-ph-host .pv-ph-nav{width:26px;height:26px;margin-top:-13px}
+.pv-ph-host .pv-ph-prev{left:3px}.pv-ph-host .pv-ph-next{right:3px}
+.pv-ph-nav:focus{outline:none}
+.pv-ph-nav:focus-visible{opacity:1;box-shadow:0 0 0 3px #F2A03D}
+@media (hover: hover) and (pointer: fine){
+.pv-ph-nav{display:flex}
+.pv-ph:hover .pv-ph-nav{opacity:1}
+.pv-ph-nav:hover{transform:scale(1.08)}
+}
+
+/* Нічний режим: вмикається автоматично за налаштуваннями телефона/ноутбука */
+@media (prefers-color-scheme: dark){
+:root{
+--bg-page:#0A1929;--bg-card:#11273C;--bg-navy:#1A3A59;--bg-blue:#15314B;--bg-peach:#3A2A17;--bg-soft:#0E2236;
+--bg-hero:#0D2740;--bg-blue2:#18354F;--bg-header:rgba(10,25,41,.82);--bg-glass:rgba(17,39,60,.92);
+--fg:#EAF3FB;--fg-link:#8CC3EE;--fg-muted:#B3C7DA;--fg-2:#CFDDEA;--fg-3:#8EA6BD;--fg-brown:#F2B766;
+--bd:#284762;--bd-soft:rgba(255,255,255,.08);--bd-blue:#3A6283;--bd-navy:#6F94B5;
+--ic-blue:#8CC3EE;--ic-brown:#F2B766;--mtn:#173A5C;--mtn-cap:#4F7699;
+--map-bg:#15314B;--map-park:#1C4639;--map-road:#2B4D6B;--map-bld:#22476A;
+--bg-err:#3A1D22;--fg-err:#FFC2C2;
+color-scheme:dark}
+body{background:#0A1929}
+a{color:#8CC3EE}a:hover{color:#FFFFFF}
+.pv-in{background:#0E2236;border-color:#284762;color:#EAF3FB}
+.pv-in:focus{background:#11273C;border-color:#8CC3EE;box-shadow:0 0 0 4px rgba(140,195,238,.18)}
+.pv-in::placeholder{color:#7F98B0}
+@media (hover: hover) and (pointer: fine){.pv-card:hover{box-shadow:0 30px 60px -28px rgba(0,0,0,.7)}}
+.pv-wordmark{color:rgba(140,195,238,.08) !important}
+.pv-btn:focus-visible,.pv-pill:focus-visible{box-shadow:0 0 0 3px var(--bg-card),0 0 0 6px #8CC3EE !important}
+/* темно-сині кнопки й плашки не зливаються з темними картками */
+.pv-btn-navy{background:#24507A !important}
+.pv-edge{box-shadow:inset 0 0 0 1.5px #3A6283 !important}
+/* фото трохи приглушені, щоб не сліпили на темній сторінці */
+.pv-ph img{filter:brightness(.9) contrast(1.04)}
+.pv-ph-dots{background:rgba(5,15,26,.5)}
+.pv-media .pv-ph::after{height:46%;background:linear-gradient(to top,rgba(15,43,70,.72) 0%,rgba(15,43,70,.52) 30%,rgba(15,43,70,.22) 62%,rgba(15,43,70,0) 100%)}
+.pv-ph-nav{background:rgba(17,39,60,.92);color:#EAF3FB;box-shadow:0 6px 18px -8px rgba(0,0,0,.8)}
+}
+/* Новини: текст статті з Markdown (розмітку генерує Astro, тому стилі тут, а не inline) */
+.pv-prose{display:flex;flex-direction:column;gap:18px;font-size:18px;line-height:1.7}
+.pv-prose>*{margin:0}
+.pv-prose h2,.pv-prose h3{font-family:'Comfortaa',sans-serif;font-weight:700;line-height:1.2;margin-top:14px}
+.pv-prose h2{font-size:clamp(24px,3vw,32px)}
+.pv-prose h3{font-size:22px}
+.pv-prose a{color:var(--fg-link,#1B5E96);font-weight:600}
+.pv-prose img{max-width:100%;height:auto;border-radius:20px}
+.pv-prose ul,.pv-prose ol{padding-left:1.3em;display:flex;flex-direction:column;gap:6px}
+.pv-prose li::marker{color:#F2A03D}
+.pv-prose blockquote{padding:14px 20px;border-left:4px solid #F2A03D;border-radius:0 16px 16px 0;background:var(--bg-soft,#F7FBFE);color:var(--fg-muted,#3B5672)}
+.pv-news-back{min-height:44px;display:inline-flex;align-items:center}
+@media (hover: hover) and (pointer: fine){.pv-news-back:hover{color:var(--fg,#0F2B46)!important}}

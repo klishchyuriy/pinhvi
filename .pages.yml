@@ -1,11 +1,18 @@
-# Pages CMS (https://pagescms.org/docs): адміністратори міняють фото на сайті без коду.
-# Блоки прив'язані до розмітки index.html (атрибут data-photo-slot), тому їх не можна
-# додати чи видалити — лише міняти фото всередині. Шлях у JSON сайт читає як відносний.
+# Pages CMS (https://pagescms.org/docs): адміністратори міняють фото й додають новини без коду.
+# Блоки фото прив'язані до розмітки (атрибут data-photo-slot у src/components), тому їх не можна
+# додати чи видалити — лише міняти фото всередині. Файли лежать у public/, а на сайті їхня адреса
+# без public/ (input → output).
 media:
   - name: photos
     label: Фото сайту
-    input: assets/photos
+    input: public/assets/photos
     output: /assets/photos
+    categories: [image]
+    rename: safe
+  - name: novyny
+    label: Фото новин
+    input: public/assets/novyny
+    output: /assets/novyny
     categories: [image]
     rename: safe
 
@@ -13,7 +20,7 @@ content:
   - name: photos
     label: Фото на сайті
     type: file
-    path: data/photos.json
+    path: public/data/photos.json
     fields:
       - name: slots
         label: Блоки
@@ -72,3 +79,53 @@ content:
                     - { value: ліворуч, label: Ліворуч }
                     - { value: центр, label: Центр }
                     - { value: праворуч, label: Праворуч }
+
+  - name: novyny
+    label: Новини
+    type: collection
+    path: src/content/novyny
+    # Pages CMS дає файлу ім'я за датою й заголовком (кирилицею); адресу сторінки латиницею робить сайт
+    filename: '{year}-{month}-{day}-{primary}.md'
+    view:
+      fields: [title, date, draft]
+      primary: title
+      sort: [date, title]
+      search: [title]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: Заголовок
+        type: string
+        required: true
+      - name: date
+        label: Дата
+        type: date
+        required: true
+        options:
+          format: yyyy-MM-dd
+      - name: draft
+        label: Чернетка — не показувати на сайті
+        type: boolean
+        default: true
+        description: Поки перемикач увімкнено, новини на сайті немає. Вимкніть, коли новина готова.
+      - name: cover
+        label: Обкладинка
+        type: image
+        description: Головне фото новини. Його ж покажуть у Facebook, Telegram і Viber, коли поділяться посиланням.
+        options:
+          media: novyny
+      - name: coverAlt
+        label: Опис обкладинки для незрячих
+        type: string
+        description: Що на фото, одним реченням.
+      - name: description
+        label: Короткий опис
+        type: text
+        description: 1–2 речення для Google і соцмереж. Можна не заповнювати — тоді візьметься початок тексту.
+      - name: body
+        label: Текст
+        type: rich-text
+        options:
+          media: novyny

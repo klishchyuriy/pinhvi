@@ -1,0 +1,93 @@
+---
+/**
+ * Спільний каркас усіх сторінок: <head> із SEO-тегами, шрифти, глобальні стилі,
+ * шапка, підвал, модалка запису і скрипти. Значення за замовчуванням — для головної.
+ */
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import SignupModal from '../components/SignupModal.astro';
+
+const SITE = 'https://pinhvi.com.ua';
+const OG_IMAGE = { src: '/assets/og-image.jpg', type: 'image/jpeg', width: 1200, height: 630, alt: 'Усміхнені діти садка «Пінгві» з печивом, яке спекли самі' };
+
+interface Props {
+  title: string;
+  description: string;
+  /** og:title / twitter:title, якщо відрізняються від title */
+  ogTitle?: string;
+  ogDescription?: string;
+  twitterDescription?: string;
+  ogType?: 'website' | 'article';
+  /** Обкладинка для соцмереж (шлях від кореня сайту). Немає — og-image.jpg */
+  image?: string;
+  imageAlt?: string;
+  noindex?: boolean;
+  home?: boolean;
+}
+const {
+  title, description, ogTitle = title, ogDescription = description, twitterDescription = ogDescription,
+  ogType = 'website', image, imageAlt, noindex = false, home = false,
+} = Astro.props;
+const canonical = new URL(Astro.url.pathname, SITE).href;
+const img = image ? { src: image, alt: imageAlt || ogTitle } : OG_IMAGE;
+const imgUrl = new URL(img.src, SITE).href;
+---
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{title}</title>
+<meta name="description" content={description}>
+{noindex && <meta name="robots" content="noindex, follow">}
+<link rel="canonical" href={canonical}>
+<meta property="og:type" content={ogType}>
+<meta property="og:site_name" content="Дитячий садок «Пінгві»">
+<meta property="og:locale" content="uk_UA">
+<meta property="og:url" content={canonical}>
+<meta property="og:title" content={ogTitle}>
+<meta property="og:description" content={ogDescription}>
+<meta property="og:image" content={imgUrl}>
+{!image && <meta property="og:image:type" content={OG_IMAGE.type}>}
+{!image && <meta property="og:image:width" content={String(OG_IMAGE.width)}>}
+{!image && <meta property="og:image:height" content={String(OG_IMAGE.height)}>}
+<meta property="og:image:alt" content={img.alt}>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content={ogTitle}>
+<meta name="twitter:description" content={twitterDescription}>
+<meta name="twitter:image" content={imgUrl}>
+<meta name="twitter:image:alt" content={img.alt}>
+<slot name="head" />
+<meta name="theme-color" content="#C7E7F6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0A1929" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/png" href="/assets/logo.png">
+<link rel="apple-touch-icon" href="/assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@500;700&amp;family=Montserrat:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet">
+<script is:inline>
+/* Немає scroll-driven анімацій (animation-timeline: view()) — вмикаємо запасний варіант через IntersectionObserver */
+(function(){var c=window.CSS,ok=c&&c.supports&&c.supports('animation-timeline','view()');if(!ok&&'IntersectionObserver' in window)document.documentElement.classList.add('pv-io');})();
+</script>
+</head>
+<body>
+<div style="font-family: 'Montserrat', sans-serif; color: var(--fg, #0F2B46); background: var(--bg-page, #F4F9FD); line-height: 1.55; font-size: 17px; overflow-x: clip">
+<div class="pv-progress" aria-hidden="true"></div>
+
+<Header home={home} />
+
+<slot />
+
+<Footer />
+
+<SignupModal />
+
+
+</div>
+<script>
+import '../scripts/reveal-fallback.ts';
+import '../scripts/signup.ts';
+</script>
+</body>
+</html>

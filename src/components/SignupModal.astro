@@ -1,0 +1,44 @@
+<div class="pv-overlay" id="signup" hidden style="position: fixed; inset: 0; z-index: 100; background: rgba(15,43,70,.55); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; padding: 16px; padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left))">
+<div class="pv-modal" role="dialog" aria-modal="true" aria-label="Запис на екскурсію" style="position: relative; width: 100%; max-width: 540px; max-height: calc(100vh - 32px); max-height: calc(100dvh - max(16px, env(safe-area-inset-top)) - max(16px, env(safe-area-inset-bottom))); overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box; background: var(--bg-card, #FFFFFF); border-radius: 34px; padding: 36px; box-shadow: 0 40px 90px -30px rgba(15,43,70,.6)">
+<button type="button" data-close-form="" aria-label="Закрити" class="pv-btn pv-modal-x" style="position: absolute; right: 18px; top: 18px; width: 44px; height: 44px; border-radius: 50%; background: var(--bg-blue2, #EEF5FB); display: flex; align-items: center; justify-content: center">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="stroke: var(--fg, #0F2B46)"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+<div id="signup-form-wrap">
+<form id="signup-form" data-endpoint="https://pinhvi-zayavky.pinhvi.workers.dev" style="display: flex; flex-direction: column; gap: 18px">
+<div class="pv-modal-head" style="display: flex; align-items: center; gap: 14px; padding-right: 48px">
+<img class="pv-modal-logo" src="/assets/logo.png" alt="Логотип «Пінгві»" style="width: 56px; height: 56px; border-radius: 50%; display: block">
+<div style="display: flex; flex-direction: column"><span class="pv-modal-title" style="font-family: 'Comfortaa', sans-serif; font-weight: 700; font-size: 26px; line-height: 1.15">Запис на екскурсію</span><span style="font-size: 14px; color: var(--fg-muted, #3B5672)">Зателефонуємо й узгодимо зручний час</span></div>
+</div>
+<label style="display: flex; flex-direction: column; gap: 6px; font-weight: 700; font-size: 14px">Ваше ім’я<input class="pv-in" type="text" name="parent" autocomplete="name" required placeholder="Наприклад, Олена"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-weight: 700; font-size: 14px">Телефон<input class="pv-in" type="tel" name="phone" autocomplete="tel" required placeholder="+380"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-weight: 700; font-size: 14px">Ім’я та вік дитини<input class="pv-in" type="text" name="child" placeholder="Марійка, 2 роки"></label>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-weight: 700; font-size: 14px">Група</span>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<button type="button" class="pv-pill" data-group="Молодша" aria-pressed="false" style="border: 1.5px solid var(--bd, #D4E5F2); background: var(--bg-soft, #F7FBFE); color: var(--fg, #0F2B46)">Молодша</button><button type="button" class="pv-pill" data-group="Старша" aria-pressed="false" style="border: 1.5px solid var(--bd, #D4E5F2); background: var(--bg-soft, #F7FBFE); color: var(--fg, #0F2B46)">Старша</button><button type="button" class="pv-pill" data-group="Ще не знаю" aria-pressed="false" style="border: 1.5px solid var(--bd, #D4E5F2); background: var(--bg-soft, #F7FBFE); color: var(--fg, #0F2B46)">Ще не знаю</button><input type="hidden" name="group" value="">
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-weight: 700; font-size: 14px">Зручний час для дзвінка</span>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<button type="button" class="pv-pill" data-time="Зранку" aria-pressed="false" style="border: 1.5px solid var(--bd, #D4E5F2); background: var(--bg-soft, #F7FBFE); color: var(--fg, #0F2B46)">Зранку</button><button type="button" class="pv-pill" data-time="Вдень" aria-pressed="false" style="border: 1.5px solid var(--bd, #D4E5F2); background: var(--bg-soft, #F7FBFE); color: var(--fg, #0F2B46)">Вдень</button><button type="button" class="pv-pill" data-time="Ввечері" aria-pressed="false" style="border: 1.5px solid var(--bd, #D4E5F2); background: var(--bg-soft, #F7FBFE); color: var(--fg, #0F2B46)">Ввечері</button><input type="hidden" name="time" value="">
+</div>
+</div>
+<label style="display: flex; flex-direction: column; gap: 6px; font-weight: 700; font-size: 14px">Коментар<textarea class="pv-in pv-autogrow" name="comment" rows="4" placeholder="Питання про компенсацію, адаптацію чи щось інше" style="resize: vertical"></textarea></label>
+<div aria-hidden="true" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; opacity: 0; visibility: hidden; pointer-events: none"><label>Не заповнюйте це поле<input type="text" name="website" tabindex="-1" autocomplete="off" value=""></label></div>
+<button type="submit" class="pv-btn pv-btn-shine" style="display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 60px; border-radius: 999px; background: #F2A03D; color: #0F2B46; font-weight: 800; font-size: 17px"><span class="pv-submit-label">Надіслати заявку</span>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0F2B46" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
+<p id="signup-error" role="alert" hidden style="margin: 0; padding: 12px 16px; border-radius: 16px; background: var(--bg-err, #FDECEC); color: var(--fg-err, #9B2C2C); font-size: 14px; font-weight: 600; line-height: 1.45; text-align: center">Не вдалося надіслати, зателефонуйте нам: <a href="tel:+380731641250" style="color: inherit; font-weight: 800">+380 73 164 12 50</a></p>
+<span style="margin-top: -6px; font-size: 12px; line-height: 1.45; color: var(--fg-muted, #3B5672); text-align: center">Надсилаючи заявку, ви погоджуєтеся на обробку персональних даних.</span>
+<span style="font-size: 13px; color: var(--fg-muted, #3B5672); text-align: center">Або телефонуйте: <a href="tel:+380731641250" style="font-weight: 700">+380 73 164 12 50</a></span>
+</form>
+</div>
+<div id="signup-done" hidden>
+<div style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 18px; padding: 24px 0 8px">
+<svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="46" fill="#E5F4EA"></circle><path class="pv-check" d="M30 49 L43 62 L67 36" fill="none" stroke="#2E9E5B" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+<span style="font-family: 'Comfortaa', sans-serif; font-weight: 700; font-size: 30px; line-height: 1.15">Дякуємо!</span>
+<p style="margin: 0; color: var(--fg-muted, #3B5672); max-width: 380px">Ми зателефонуємо вам найближчим часом.</p>
+<button type="button" data-close-form="" class="pv-btn" style="min-height: 54px; padding: 0 30px; border-radius: 999px; background: var(--bg-navy, #0F2B46); color: #FFFFFF; font-weight: 700; font-size: 16px">Повернутися на сайт</button>
+</div>
+</div>
+</div>
+</div>

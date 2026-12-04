@@ -1,7 +1,18 @@
 # Дитячий садок «Пінгві»
 
-Лендинг приватного дитячого садка «Пінгві» (Київ, Теремки, ЖК Park Land).
+Сайт приватного дитячого садка «Пінгві» (Київ, Теремки, ЖК Park Land): лендинг і розділ «Новини».
 
-Статичний сайт: `index.html` + `assets/`. Публікується через GitHub Pages.
+Зроблено на [Astro](https://astro.build) + TypeScript. Публікується на GitHub Pages (pinhvi.com.ua) через GitHub Actions при кожному оновленні `main`.
 
-Фото на сайті міняються без коду через [Pages CMS](https://app.pagescms.org): дані в `data/photos.json`, файли в `assets/photos/`. Нові фото автоматично стискає GitHub Action.
+```
+npm ci
+npm run dev      # локально: http://localhost:4321
+npm run build    # перевірка типів і збірка в dist/
+```
+
+Без коду через [Pages CMS](https://app.pagescms.org) можна:
+
+- міняти фото на сайті: дані в `public/data/photos.json`, файли в `public/assets/photos/`;
+- додавати новини (зокрема з телефона): файли в `src/content/novyny/`, фото в `public/assets/novyny/`. Нова новина спершу чернетка; щоб вона з'явилась на сайті, вимкніть «Чернетка».
+
+Нові фото автоматично стискає GitHub Action, після чого сайт перезбирається.
