@@ -5,13 +5,16 @@
  * Телефони батьків функції віддають лише тоді, коли в самому запитанні людина прямо питає
  * про телефон чи номер (ctx.allowPhones; перевіряє код, а не модель). Інакше — лише ім'я, дата, статус.
  *
+ * site_status — чи відкривається сайт і збої за період (дані перевірки раз на 10 хвилин, monitor.js).
+ *
  * Щоб додати функцію (наприклад, на етапі 3 — екскурсії), достатньо дописати її в TOOLS:
  * { name, description, parameters (JSON Schema), run(ctx, args) }.
  */
 
 import {
-  parseIsoDate, kyivDayStart, addIsoDays, kyivIsoDate, formatIsoRange, formatKyivDateTime,
+  parseIsoDate, kyivDayStart, addIsoDays, kyivIsoDate, formatIsoRange, formatKyivDateTime, formatDuration,
 } from './kyiv-time.js';
+import { siteStats, CHECKS_RETENTION_DAYS } from './monitor.js';
 
 const MAX_RANGE_DAYS = 800;
 const MAX_ROWS = 15;
@@ -251,7 +254,63 @@ export const TOOLS = [
       };
     },
   },
+  {
+    name: 'site_status',
+    description: 'Whether the kindergarten website pinhvi.com.ua opens right now and its outages in a period (checked automatically every 10 minutes). Without dates — the last 7 days.',
+    parameters: {
+      type: 'object',
+      properties: {
+        from: { type: 'string', description: 'Optional first day YYYY-MM-DD' },
+        to: { type: 'string', description: 'Optional last day inclusive YYYY-MM-DD' },
+      },
+    },
+    run: (ctx, a) => siteStatus(ctx, a),
+  },
 ];
+
+const MAX_OUTAGES = 5;
+const STALE_CHECK_MS = 30 * 60 * 1000;
+
+/** Чи відкривається сайт зараз і збої за період — з перевірок раз на 10 хвилин (monitor.js). */
+async function siteStatus(ctx, a) {
+  const to = a.to || ctx.anchors.today;
+  const p = period(a.from || addIsoDays(to, -6), to);
+  const db = ctx.env.DB;
+  const s = await siteStats(db, p.start, p.end, ctx.now);
+  const last = await db.prepare('SELECT at, ok FROM site_checks WHERE at <= ?1 ORDER BY at DESC LIMIT 1').bind(ctx.now).first();
+
+  let rightNow;
+  if (!last) rightNow = 'перевірок ще не було';
+  else if (s.open) rightNow = `не відкривається з ${formatKyivDateTime(s.open.started_at)}`;
+  else if (!last.ok) rightNow = 'остання перевірка не вдалася, повторна — за 10 хвилин';
+  else rightNow = 'працює';
+
+  const out = {
+    site: 'pinhvi.com.ua',
+    right_now: rightNow,
+    ...(last ? { last_check: formatKyivDateTime(last.at) } : {}),
+    period: formatIsoRange(p.from, p.to, ctx.anchors.year),
+    checks: s.checks,
+    failed_checks: s.failed_checks,
+    outages: s.incidents.length,
+    total_downtime: s.incidents.length ? formatDuration(s.downtime_ms) : 'збоїв не було',
+  };
+  if (s.incidents.length) {
+    out.outages_list = s.incidents.slice(-MAX_OUTAGES).map((i) => ({
+      started: formatKyivDateTime(i.started_at),
+      ended: i.ended_at ? formatKyivDateTime(i.ended_at) : 'ще триває',
+      duration: formatDuration((i.ended_at ?? ctx.now) - i.started_at),
+    }));
+  }
+  const notes = [];
+  if (!s.checks) notes.push('За цей період перевірок немає, тож про роботу сайту тоді даних немає.');
+  if (last && ctx.now - last.at > STALE_CHECK_MS) notes.push('Остання перевірка була давно, дані можуть бути неточні.');
+  if (p.start < ctx.now - CHECKS_RETENTION_DAYS * 86400000) {
+    notes.push(`Окремі перевірки зберігаються ${CHECKS_RETENTION_DAYS} днів, збої — за весь час.`);
+  }
+  if (notes.length) out.note = notes.join(' ');
+  return out;
+}
 
 function safeJson(s) {
   try {

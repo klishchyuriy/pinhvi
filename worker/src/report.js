@@ -9,6 +9,7 @@
  */
 
 import { sendToGroup } from './telegram.js';
+import { siteStats } from './monitor.js';
 import { chat, AiLimitError, DEFAULT_MODEL, estimateNeurons } from './ai.js';
 import { cleanAnswer } from './assistant.js';
 import { aiBudgetLeft, addNeurons, markBudgetExhausted } from './usage.js';
@@ -57,21 +58,7 @@ export async function summary(env, from, to, now) {
      FROM leads WHERE created_at >= ?1 AND created_at < ?2`,
   ).bind(from, to).first();
 
-  const checks = await db.prepare(
-    'SELECT COUNT(*) AS total, COALESCE(SUM(ok = 0), 0) AS failed FROM site_checks WHERE at >= ?1 AND at < ?2',
-  ).bind(from, to).first();
-
-  const { results: incidents } = await db.prepare(
-    `SELECT started_at, ended_at FROM site_incidents
-     WHERE started_at < ?2 AND (ended_at IS NULL OR ended_at > ?1) ORDER BY started_at`,
-  ).bind(from, to).all();
-
-  let downtime = 0;
-  for (const i of incidents || []) {
-    const end = Math.min(i.ended_at ?? now, to);
-    downtime += Math.max(0, end - Math.max(i.started_at, from));
-  }
-  const openNow = await db.prepare('SELECT 1 AS x FROM site_incidents WHERE ended_at IS NULL LIMIT 1').first();
+  const site = await siteStats(db, from, to, now);
 
   return {
     ok: true,
@@ -82,11 +69,11 @@ export async function summary(env, from, to, now) {
       enrolled: leads.enrolled, refused: leads.refused, waiting: leads.waiting,
     },
     site: {
-      checks: checks.total,
-      failed_checks: checks.failed,
-      incidents: (incidents || []).length,
-      downtime_minutes: Math.round(downtime / 60000),
-      down_now: Boolean(openNow),
+      checks: site.checks,
+      failed_checks: site.failed_checks,
+      incidents: site.incidents.length,
+      downtime_minutes: Math.round(site.downtime_ms / 60000),
+      down_now: Boolean(site.open),
     },
   };
 }
