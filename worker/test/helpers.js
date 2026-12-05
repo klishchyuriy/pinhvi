@@ -105,3 +105,66 @@ export function callbackUpdate({ leadId, status, messageId, chatId = CHAT_ID, fr
     },
   };
 }
+
+/* ---------- AI-помічник ---------- */
+
+export const BOT_ID = 123; // з токена '123:test'
+export const ALLOWED = 7;
+
+/**
+ * Імітація прив'язки AI. replies — масив відповідей (по одній на виклик) або функцій (model, input) => відповідь;
+ * Error у масиві — виклик кидає цю помилку. Усі виклики — у calls.
+ */
+export function makeAI(replies = []) {
+  const calls = [];
+  const queue = [...replies];
+  return {
+    calls,
+    run: async (model, input) => {
+      calls.push({ model, input });
+      const next = queue.length ? queue.shift() : openai('Готово.');
+      if (next instanceof Error) throw next;
+      return typeof next === 'function' ? next(model, input) : next;
+    },
+  };
+}
+
+/** Відповідь моделі у форматі OpenAI: текст або виклики функцій [{ name, args }]. */
+export function openai(text, toolCalls = [], usage = { prompt_tokens: 1000, completion_tokens: 50, neurons: 10 }) {
+  return {
+    choices: [{
+      message: {
+        role: 'assistant',
+        content: text,
+        tool_calls: toolCalls.map((t, i) => ({
+          id: `call_${i}`, type: 'function', function: { name: t.name, arguments: JSON.stringify(t.args || {}) },
+        })),
+      },
+    }],
+    usage,
+  };
+}
+
+export function messageUpdate({
+  text, chatId = CHAT_ID, chatType = 'supergroup', from = { id: ALLOWED, first_name: 'Олена' },
+  entities, replyTo, voice, messageId = 500,
+} = {}) {
+  const message = { message_id: messageId, from, chat: { id: Number(chatId), type: chatType }, date: 1 };
+  if (text !== undefined) message.text = text;
+  if (entities) message.entities = entities;
+  if (replyTo) message.reply_to_message = replyTo;
+  if (voice) message.voice = voice;
+  return { update_id: 2, message };
+}
+
+/** Сутності для тексту: @згадки й команда на початку (зсуви — у UTF-16, як у Telegram). */
+export function entitiesFor(text) {
+  const out = [];
+  const cmd = /^\/\w+(@\w+)?/.exec(text);
+  if (cmd) out.push({ type: 'bot_command', offset: 0, length: cmd[0].length });
+  for (const m of text.matchAll(/@\w+/g)) {
+    if (cmd && m.index < cmd[0].length) continue;
+    out.push({ type: 'mention', offset: m.index, length: m[0].length });
+  }
+  return out;
+}
