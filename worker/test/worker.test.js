@@ -40,7 +40,7 @@ test('заявка зберігається в D1 і йде в групу з к�
   assert.match(send.payload.text, /Статус:<\/b> 🆕 Нова, чекає дзвінка/);
   const buttons = send.payload.reply_markup.inline_keyboard.flat();
   assert.deepEqual(buttons.map((b) => b.text),
-    ['📞 Зателефонували', '📅 Екскурсія призначена', '✅ Записались', '❌ Відмова']);
+    ['📞 Подзвонили', '📅 Екскурсія', '✅ Записались', '❌ Відмова']);
   assert.deepEqual(buttons.map((b) => b.callback_data), ['st:1:called', 'st:1:excursion', 'st:1:enrolled', 'st:1:refused']);
 
   const row = lead(env);
@@ -115,7 +115,8 @@ test('натискання кнопки змінює статус і оновл�
   assert.match(edit.payload.text, /Статус:<\/b> 📅 Екскурсія призначена/);
   assert.match(edit.payload.text, /Олена Петрівна · \d+ \S+ о \d+:\d\d/);
   assert.match(edit.payload.text, /\+380671234567/);
-  assert.equal(edit.payload.reply_markup.inline_keyboard.flat().length, 4);
+  assert.deepEqual(edit.payload.reply_markup.inline_keyboard.flat().map((b) => b.text),
+    ['📞 Подзвонили', '📅 Екскурсія', '✅ Записались', '❌ Відмова']);
   const ack = fetchMock.calls.find((c) => c.method === 'answerCallbackQuery');
   assert.equal(ack.payload.text, 'Готово: 📅 Екскурсія призначена');
 
@@ -184,7 +185,8 @@ test('нагадування — один раз, відповіддю на за
   assert.equal(reminders.length, 1);
   assert.equal(reminders[0].payload.reply_parameters.message_id, 101);
   assert.match(reminders[0].payload.text, /^⏰ Нагадування/);
-  assert.doesNotMatch(reminders[0].payload.text, /Олена|380/);
+  assert.doesNotMatch(reminders[0].payload.text, /Олена|\+380/);
+  assert.match(reminders[0].payload.text, /«📞 Подзвонили»/);
   assert.ok(lead(env, 1).reminded_at);
   assert.equal(lead(env, 2).reminded_at, null);
 });
@@ -329,7 +331,7 @@ test('звіт: воронка за період і збої сайту, без 
   const body = await res.json();
   assert.deepEqual(body.leads, { received: 5, called: 4, excursion: 2, enrolled: 1, refused: 1, waiting: 1 });
   assert.deepEqual(body.site, { checks: 3, failed_checks: 2, incidents: 1, downtime_minutes: 20, down_now: false });
-  assert.doesNotMatch(JSON.stringify(body), /380|Олена/);
+  assert.doesNotMatch(JSON.stringify(body), /\+380|Олена/); // «380» буває всередині міток часу
 
   const empty = await (await worker.fetch(reportRequest(`/report/summary?from=1&to=2`), env)).json();
   assert.deepEqual(empty.leads, { received: 0, called: 0, excursion: 0, enrolled: 0, refused: 0, waiting: 0 });

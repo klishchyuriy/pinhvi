@@ -2,12 +2,16 @@
 
 import { formatKyivDate, formatKyivDateTime } from './kyiv-time.js';
 
-/** Статуси заявки. stage — етап воронки (відмова теж означає, що з батьками зв’язались). */
+/**
+ * Статуси заявки. label — повне формулювання в тексті повідомлення, button — короткий підпис кнопки
+ * (щоб 2 кнопки в рядку повністю влазили на вузькому телефоні). stage — етап воронки
+ * (відмова теж означає, що з батьками зв’язались).
+ */
 export const STATUSES = {
-  called: { label: '📞 Зателефонували', stage: 1 },
-  excursion: { label: '📅 Екскурсія призначена', stage: 2 },
-  enrolled: { label: '✅ Записались', stage: 3 },
-  refused: { label: '❌ Відмова', stage: 1 },
+  called: { label: '📞 Зателефонували', button: '📞 Подзвонили', stage: 1 },
+  excursion: { label: '📅 Екскурсія призначена', button: '📅 Екскурсія', stage: 2 },
+  enrolled: { label: '✅ Записались', button: '✅ Записались', stage: 3 },
+  refused: { label: '❌ Відмова', button: '❌ Відмова', stage: 1 },
 };
 
 export function esc(s) {
@@ -73,11 +77,11 @@ export function leadMessage(lead, events = []) {
 
 /** Кнопки під заявкою: 2 × 2. callback_data — «st:<id заявки>:<статус>» (до 64 байтів). */
 export function statusKeyboard(leadId) {
-  const b = (code) => ({ text: STATUSES[code].label, callback_data: `st:${leadId}:${code}` });
+  const b = (code) => ({ text: STATUSES[code].button, callback_data: `st:${leadId}:${code}` });
   return { inline_keyboard: [[b('called'), b('excursion')], [b('enrolled'), b('refused')]] };
 }
 
 export const REMINDER_TEXT = [
   '⏰ Нагадування: на цю заявку ще не зателефонували.',
-  'Коли поговорите з батьками, натисніть під заявкою «📞 Зателефонували».',
+  'Коли поговорите з батьками, натисніть під заявкою «📞 Подзвонили».',
 ].join('\n');
