@@ -1,7 +1,9 @@
 #!/bin/bash
-# Вмикає кнопки статусів під заявками:
+# Вмикає кнопки статусів під заявками й AI-помічника:
 #   1) генерує випадковий секрет і зберігає його у Worker як TELEGRAM_WEBHOOK_SECRET;
-#   2) просить Telegram надсилати натискання кнопок на /telegram/webhook із цим секретом.
+#   2) просить Telegram надсилати на /telegram/webhook із цим секретом натискання кнопок (callback_query)
+#      і повідомлення, звернені до бота (message; privacy mode лишається: у групі це лише @згадки,
+#      команди й відповіді на повідомлення бота).
 # Запускати після `npx wrangler deploy`. Токен бота вводиться з клавіатури: його не видно на екрані,
 # він не потрапляє в історію команд і в аргументи процесів. Секрет ніде не виводиться.
 #
@@ -46,11 +48,11 @@ if (mode === "set") {
   await call("setWebhook", {
     url: process.env.WEBHOOK_URL,
     secret_token: process.env.WEBHOOK_SECRET,
-    allowed_updates: ["callback_query"],
+    allowed_updates: ["callback_query", "message"],
     drop_pending_updates: true,
     max_connections: 10,
   });
-  console.log("✅ Webhook увімкнено: кнопки під заявками тепер працюють.");
+  console.log("✅ Webhook увімкнено: кнопки під заявками й AI-помічник працюють.");
 } else if (mode === "--delete") {
   await call("deleteWebhook", { drop_pending_updates: true });
   console.log("Webhook вимкнено: кнопки не працюватимуть, доки не запустите скрипт без --delete.");

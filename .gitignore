@@ -4,6 +4,7 @@ __pycache__/
 worker/.dev.vars
 worker/.dev.vars.*
 worker/.wrangler/
+worker/scripts/ai-eval/.wrangler/
 worker/node_modules/
 node_modules/
 dist/

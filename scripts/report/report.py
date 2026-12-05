@@ -5,7 +5,10 @@
   - воронку заявок із Worker (GET /report/summary, лише числа);
   - покази, переходи й запити з Google Search Console;
   - збої сайту за тиждень (Worker перевіряє його раз на 10 хвилин) і перевірку «зараз»:
-    сайт відкривається, форма на місці, Worker форми відповідає.
+    сайт відкривається, форма на місці, Worker форми відповідає;
+  - «💡 Порада»: одна коротка порада від AI за цифрами тижня (POST /report/advice); якщо AI недоступний —
+    звіт іде без неї.
+Цифри Google зберігає у Worker (POST /report/gsc), щоб AI-помічник у Telegram міг на них відповідати.
 Готовий текст надсилає через Worker (POST /report/send): токен бота живе лише в Cloudflare.
 
 Змінні оточення (GitHub Secrets / локально):
@@ -37,6 +40,7 @@ DEFAULT_GSC_PROPERTY = "sc-domain:pinhvi.com.ua"
 SITE_ORIGIN = "https://pinhvi.com.ua"
 GSC_SCOPE = "https://www.googleapis.com/auth/webmasters.readonly"
 TIMEOUT = 30
+ADVICE_TIMEOUT = 60
 TOP_QUERIES = 5
 
 MONTHS = ["січня", "лютого", "березня", "квітня", "травня", "червня",
@@ -132,6 +136,47 @@ def send_report(session, worker_url: str, token: str, text: str) -> None:
     )
     if r.status_code != 200:
         raise RuntimeError(f"Worker не надіслав звіт: HTTP {r.status_code} {r.text[:200]}")
+
+
+def save_google(session, worker_url: str, token: str, start: dt.date, google: dict) -> None:
+    """Зберігає покази й переходи за тиждень (і попередній) у D1 для помічника. Помилка не зупиняє звіт."""
+    if google.get("status") != "ok":
+        return
+    weeks = [
+        {"week_start": start.isoformat(), **google["current"], "queries": google["queries"]},
+        {"week_start": (start - dt.timedelta(days=7)).isoformat(), **google["previous"]},
+    ]
+    try:
+        r = session.post(f"{worker_url.rstrip('/')}/report/gsc", json={"weeks": weeks},
+                         headers={"Authorization": f"Bearer {token}", **UA}, timeout=TIMEOUT)
+        if r.status_code != 200:
+            print(f"Worker: статистику Google не збережено: HTTP {r.status_code}", file=sys.stderr)
+    except requests.RequestException as e:
+        print(f"Worker: статистику Google не збережено: {type(e).__name__}", file=sys.stderr)
+
+
+def fetch_advice(session, worker_url: str, token: str, start: dt.date, end: dt.date,
+                 leads: dict, google: dict) -> str | None:
+    """Порада від AI за цифрами тижня або None (AI недоступний, ліміт, помилка) — звіт тоді йде без неї."""
+    body = {"week": date_range(start, end - dt.timedelta(days=1)), "leads": leads}
+    if google.get("status") == "ok":
+        body["google"] = {
+            "impressions": google["current"]["impressions"], "clicks": google["current"]["clicks"],
+            "impressions_prev": google["previous"]["impressions"], "clicks_prev": google["previous"]["clicks"],
+            "queries": google["queries"],
+        }
+    try:
+        r = session.post(f"{worker_url.rstrip('/')}/report/advice", json=body,
+                         headers={"Authorization": f"Bearer {token}", **UA}, timeout=ADVICE_TIMEOUT)
+        data = r.json() if r.status_code == 200 else {}
+    except (requests.RequestException, ValueError) as e:
+        print(f"Порада: {type(e).__name__}", file=sys.stderr)
+        return None
+    advice = data.get("advice") if isinstance(data, dict) and data.get("ok") else None
+    if not isinstance(advice, str) or not advice.strip():
+        print("Порада: цього разу без поради", file=sys.stderr)
+        return None
+    return advice.strip()
 
 
 # ---------- Google Search Console ----------
@@ -307,9 +352,13 @@ def site_lines(site: dict | None, live: dict) -> list[str]:
     return lines
 
 
-def build_text(start: dt.date, end: dt.date, leads: dict | None, google: dict, site: dict | None, live: dict) -> str:
+def build_text(start: dt.date, end: dt.date, leads: dict | None, google: dict, site: dict | None, live: dict,
+               advice: str | None = None) -> str:
     header = f"🐧 Тиждень у Пінгві ({date_range(start, end - dt.timedelta(days=1))})"
-    return "\n".join([header, *funnel_lines(leads), *google_lines(google), *site_lines(site, live)])
+    lines = [header, *funnel_lines(leads), *google_lines(google), *site_lines(site, live)]
+    if advice:
+        lines.append(f"💡 Порада: {advice}")
+    return "\n".join(lines)
 
 
 # ---------- запуск ----------
@@ -338,12 +387,21 @@ def main(argv=None) -> int:
         except Exception as e:  # noqa: BLE001
             print(f"Worker: не вдалося отримати дані: {type(e).__name__}: {e}", file=sys.stderr)
 
+    google = collect_google(prop, start, end)
+    advice = None
+    if token:
+        if not args.dry_run:
+            save_google(session, worker_url, token, start, google)
+        if summary:
+            advice = fetch_advice(session, worker_url, token, start, end, summary["leads"], google)
+
     text = build_text(
         start, end,
         summary["leads"] if summary else None,
-        collect_google(prop, start, end),
+        google,
         summary["site"] if summary else None,
         live_check(session, site_url),
+        advice,
     )
     print(text)
 

@@ -168,10 +168,95 @@ class LiveCheckTest(unittest.TestCase):
         self.assertEqual(report.live_check(s, "u"), {"site_ok": False, "form_ok": False})
 
 
+class AdviceAndGoogleSaveTest(unittest.TestCase):
+    def test_advice_line_is_last(self):
+        text = report.build_text(D(2026, 11, 30), D(2026, 12, 7), LEADS, GOOGLE, SITE_OK, LIVE_OK,
+                                 "Напишіть допис про екскурсію.")
+        self.assertTrue(text.endswith("\n💡 Порада: Напишіть допис про екскурсію."))
+        self.assertNotIn("💡", report.build_text(D(2026, 11, 30), D(2026, 12, 7), LEADS, GOOGLE, SITE_OK, LIVE_OK))
+
+    def test_fetch_advice_sends_numbers(self):
+        s = mock.Mock()
+        s.post.return_value = Response(body={"ok": True, "advice": " Покажіть у дописі ранок у садочку. "})
+        advice = report.fetch_advice(s, "https://w", "t", D(2026, 11, 30), D(2026, 12, 7), LEADS, GOOGLE)
+        self.assertEqual(advice, "Покажіть у дописі ранок у садочку.")
+        url, = s.post.call_args.args
+        self.assertEqual(url, "https://w/report/advice")
+        body = s.post.call_args.kwargs["json"]
+        self.assertEqual(body["week"], "30 листопада – 6 грудня")
+        self.assertEqual(body["leads"], LEADS)
+        self.assertEqual(body["google"]["impressions_prev"], 300)
+        self.assertEqual(s.post.call_args.kwargs["headers"]["Authorization"], "Bearer t")
+
+    def test_advice_problems_mean_no_advice(self):
+        for reply in (Response(body={"ok": False, "error": "no_advice"}), Response(500, body=None),
+                      Response(body={"ok": True, "advice": ""})):
+            s = mock.Mock()
+            s.post.return_value = reply
+            self.assertIsNone(report.fetch_advice(s, "w", "t", D(2026, 11, 30), D(2026, 12, 7), LEADS, GOOGLE))
+        s = mock.Mock()
+        s.post.side_effect = report.requests.Timeout("slow")
+        self.assertIsNone(report.fetch_advice(s, "w", "t", D(2026, 11, 30), D(2026, 12, 7), LEADS, {"status": "error"}))
+        self.assertNotIn("google", s.post.call_args.kwargs["json"])
+
+    def test_save_google_weeks(self):
+        s = mock.Mock()
+        s.post.return_value = Response()
+        report.save_google(s, "https://w/", "t", D(2026, 11, 30), GOOGLE)
+        url, = s.post.call_args.args
+        self.assertEqual(url, "https://w/report/gsc")
+        self.assertEqual(s.post.call_args.kwargs["json"], {"weeks": [
+            {"week_start": "2026-11-30", "impressions": 340, "clicks": 27, "queries": GOOGLE["queries"]},
+            {"week_start": "2026-11-23", "impressions": 300, "clicks": 19},
+        ]})
+        s.reset_mock()
+        report.save_google(s, "w", "t", D(2026, 11, 30), {"status": "no_data"})
+        s.post.assert_not_called()
+        s.post.side_effect = report.requests.ConnectionError("down")
+        report.save_google(s, "w", "t", D(2026, 11, 30), GOOGLE)  # не падає
+
+
 class MainTest(unittest.TestCase):
     def test_requires_token_to_send(self):
         with mock.patch.dict(os.environ, {"REPORT_TOKEN": ""}):
             self.assertEqual(report.main([]), 1)
+
+    def run_main(self, argv, advice_reply):
+        session = mock.Mock()
+        summary = {"ok": True, "leads": LEADS, "site": SITE_OK}
+        session.get.side_effect = lambda url, **kw: (
+            Response(body=summary) if url.endswith("/report/summary")
+            else Response(headers={"Content-Type": "text/html"}, text='data-endpoint="https://w"'))
+        session.options.return_value = Response(204, headers={"Access-Control-Allow-Origin": "https://pinhvi.com.ua"})
+
+        def post(url, **kw):
+            if url.endswith("/report/advice"):
+                if isinstance(advice_reply, Exception):
+                    raise advice_reply
+                return advice_reply
+            return Response()
+        session.post.side_effect = post
+        with mock.patch.dict(os.environ, {"REPORT_TOKEN": "t", "GSC_SERVICE_ACCOUNT_JSON": "", "GSC_KEY_FILE": ""}), \
+                mock.patch.object(report.requests, "Session", return_value=session), \
+                mock.patch("builtins.print"):
+            code = report.main(argv)
+        return code, {c.args[0].rsplit("/", 2)[-1]: c.kwargs.get("json") for c in session.post.call_args_list}
+
+    def test_report_with_advice(self):
+        code, posts = self.run_main(["--now", "2026-12-07T09:00"], Response(body={"ok": True, "advice": "Порада тижня."}))
+        self.assertEqual(code, 0)
+        self.assertTrue(posts["send"]["text"].endswith("💡 Порада: Порада тижня."))
+
+    def test_report_goes_out_when_ai_fails(self):
+        code, posts = self.run_main(["--now", "2026-12-07T09:00"], report.requests.Timeout("ai slow"))
+        self.assertEqual(code, 0)
+        self.assertNotIn("💡", posts["send"]["text"])
+        self.assertIn("📝 Заявок: 6", posts["send"]["text"])
+
+    def test_dry_run_saves_and_sends_nothing(self):
+        code, posts = self.run_main(["--dry-run", "--now", "2026-12-07T09:00"], Response(body={"ok": True, "advice": "x"}))
+        self.assertEqual(code, 0)
+        self.assertEqual(set(posts), {"advice"})
 
 
 if __name__ == "__main__":

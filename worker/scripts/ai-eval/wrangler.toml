@@ -1,0 +1,14 @@
+# Стенд порівняння моделей — лише для `wrangler dev`, НЕ деплоїти (див. README.md поруч).
+name = "pinhvi-ai-eval"
+main = "eval-worker.js"
+compatibility_date = "2026-11-01"
+
+[ai]
+binding = "AI"
+
+# Лише локальна база з вигаданими даними (id фіктивний).
+[[d1_databases]]
+binding = "DB"
+database_name = "pinhvi-ai-eval"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "../../migrations"

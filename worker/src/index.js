@@ -6,15 +6,18 @@
  * Секрети (лише через `npx wrangler secret put`, ніколи не в коді й не в git):
  *   TELEGRAM_BOT_TOKEN      — токен бота @pinhvi_zayavky_bot
  *   TELEGRAM_CHAT_ID        — id групи «Заявки Пінгві»
- *   TELEGRAM_WEBHOOK_SECRET — секрет, з яким Telegram надсилає натискання кнопок (scripts/set-webhook.sh)
+ *   TELEGRAM_WEBHOOK_SECRET — секрет, з яким Telegram надсилає оновлення (scripts/set-webhook.sh)
  *   REPORT_TOKEN            — ключ щотижневого звіту (scripts/report/ у корені репозиторію)
+ *   ALLOWED_USER_IDS        — Telegram id людей, яким відповідає AI-помічник (через кому)
  * Змінні (wrangler.toml): ALLOWED_ORIGIN — сайти (через кому), з яких браузер може надсилати форму;
- *   SITE_URL — сторінка, яку перевіряємо раз на 10 хвилин.
- * Прив'язки (wrangler.toml): FORM_LIMITER — обмеження частоти запитів з однієї IP-адреси; DB — база D1.
+ *   SITE_URL — сторінка, яку перевіряємо раз на 10 хвилин; BOT_USERNAME — ім'я бота для @згадок;
+ *   AI_MODEL, AI_STT_MODEL — моделі Workers AI; AI_DAILY_NEURON_BUDGET — денний запас нейронів.
+ * Прив'язки (wrangler.toml): FORM_LIMITER — обмеження частоти запитів з однієї IP-адреси; DB — база D1;
+ *   AI — Workers AI (безкоштовний денний ліміт).
  *
  * Маршрути:
- *   POST /telegram/webhook          — натискання кнопок (лише із секретним заголовком і лише з нашої групи)
- *   GET  /report/summary, POST /report/send — для звіту (лише з REPORT_TOKEN)
+ *   POST /telegram/webhook          — натискання кнопок і звернення до помічника (лише із секретним заголовком)
+ *   GET  /report/summary, POST /report/send, /report/gsc, /report/advice — для звіту (лише з REPORT_TOKEN)
  *   усе інше                        — форма заявки, як і раніше
  */
 
@@ -23,12 +26,15 @@ import { tg } from './telegram.js';
 import { createLead, attachMessage, dropLead, handleCallback, sendReminders, deleteOldPersonalData } from './crm.js';
 import { checkSite, pruneSiteChecks } from './monitor.js';
 import { handleReport, safeEqual } from './report.js';
+import { handleMessage } from './bot.js';
+import { sendMorningBrief } from './brief.js';
 
 export { formatMessage };
 
 const MAX_BODY_BYTES = 16 * 1024;
 const MAX_WEBHOOK_BYTES = 64 * 1024;
 const CLEANUP_CRON = '30 1 * * *';
+const REPORT_PATHS = ['/report/summary', '/report/send', '/report/gsc', '/report/advice'];
 
 const GROUPS = ['Молодша', 'Старша', 'Ще не знаю'];
 const TIMES = ['Зранку', 'Вдень', 'Ввечері'];
@@ -44,10 +50,10 @@ export function parseOrigins(value) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const { pathname } = new URL(request.url);
-    if (pathname === '/telegram/webhook') return handleWebhook(request, env);
-    if (pathname === '/report/summary' || pathname === '/report/send') return handleReport(request, env, pathname);
+    if (pathname === '/telegram/webhook') return handleWebhook(request, env, ctx);
+    if (REPORT_PATHS.includes(pathname)) return handleReport(request, env, pathname);
     return handleForm(request, env);
   },
 
@@ -65,6 +71,7 @@ export default {
     await Promise.all([
       runSafe('reminders', () => sendReminders(env, now)),
       runSafe('site_check', () => checkSite(env, now)),
+      runSafe('morning_brief', () => sendMorningBrief(env, now)),
     ]);
   },
 };
@@ -79,7 +86,7 @@ async function runSafe(name, fn) {
 
 /* ---------- webhook Telegram ---------- */
 
-async function handleWebhook(request, env) {
+async function handleWebhook(request, env, ctx) {
   if (request.method !== 'POST') return new Response('method not allowed', { status: 405 });
   const expected = String(env.TELEGRAM_WEBHOOK_SECRET || '').trim();
   const got = request.headers.get('X-Telegram-Bot-Api-Secret-Token') || '';
@@ -96,6 +103,14 @@ async function handleWebhook(request, env) {
     return new Response('ok');
   }
   // Завжди 200: інакше Telegram повторюватиме той самий update.
+  if (update && update.message) {
+    // Відповідь AI може тривати кілька секунд: Telegram отримує 200 одразу, відповідаємо у фоні.
+    const work = handleMessage(env, update.message, Date.now())
+      .catch((e) => console.error('bot_error', String((e && e.message) || e).slice(0, 160)));
+    if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(work);
+    else await work;
+    return new Response('ok');
+  }
   try {
     await handleCallback(env, update);
   } catch (e) {
