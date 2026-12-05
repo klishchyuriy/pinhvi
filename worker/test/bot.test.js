@@ -112,14 +112,39 @@ test('/myid — для всіх (щоб налаштувати доступ), /h
   assert.equal(lastText(), 'Ваш Telegram ID: 555');
   await say(env, { text: '/help@pinhvi_zayavky_bot' });
   const help = lastText();
-  assert.match(help, /@pinhvi_zayavky_bot/);
+  assert.match(help, /В особистих повідомленнях просто пишіть або надсилайте голосові\./);
+  assert.match(help, /У групі натисніть \/ask і напишіть запитання у відповідь або натисніть «Відповісти» на моє повідомлення\./);
+  assert.doesNotMatch(help, /@|згад/); // @згадки в групі не доходять — про них не пишемо
   assert.equal(help.split('\n').filter((l) => l.startsWith('• ')).length, 5);
-  assert.doesNotMatch(help.replace('@pinhvi_zayavky_bot', ''), /[A-Za-z]/); // без англійських слів
+  assert.doesNotMatch(help.replace('/ask', ''), /[A-Za-z]/); // без англійських слів
   // команди інших ботів не наші
   const before = sent().length;
   await say(env, { text: '/help@other_bot' });
   assert.equal(sent().length, before);
   assert.equal(env.AI.calls.length, 0);
+});
+
+test('/ask з меню без тексту — просимо написати у відповідь (force_reply), відповідь на підказку — запитання', async () => {
+  fetchMock = mockFetch();
+  const ai = makeAI([openai('За тиждень 7 заявок.'), openai('Чекають двоє.')]);
+  const env = botEnv(ai);
+
+  await say(env, { text: '/ask' });
+  assert.equal(ai.calls.length, 0);
+  const prompt = sent().at(-1).payload;
+  assert.equal(prompt.text, TEXTS.askPrompt);
+  assert.deepEqual(prompt.reply_markup, { force_reply: true, selective: true, input_field_placeholder: 'Ваше запитання' });
+  assert.equal(prompt.reply_parameters.message_id, 500);
+
+  // Reply на підказку — нове запитання; текст підказки моделі як контекст не йде
+  await say(env, { text: 'скільки заявок цього тижня?', replyTo: { message_id: 601, from: BOT, text: TEXTS.askPrompt } });
+  assert.equal(lastText(), 'За тиждень 7 заявок.');
+  assert.deepEqual(ai.calls[0].input.messages.slice(1), [{ role: 'user', content: 'скільки заявок цього тижня?' }]);
+
+  // /ask із текстом одразу (і з @ім'ям бота, як вставляє Telegram у групі з кількома ботами)
+  await say(env, { text: '/ask@pinhvi_zayavky_bot хто чекає дзвінка?' });
+  assert.equal(lastText(), 'Чекають двоє.');
+  assert.deepEqual(ai.calls[1].input.messages.at(-1), { role: 'user', content: 'хто чекає дзвінка?' });
 });
 
 /* ---------- AI, функції, телефони ---------- */

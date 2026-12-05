@@ -2,13 +2,16 @@
 # Вмикає кнопки статусів під заявками й AI-помічника:
 #   1) генерує випадковий секрет і зберігає його у Worker як TELEGRAM_WEBHOOK_SECRET;
 #   2) просить Telegram надсилати на /telegram/webhook із цим секретом натискання кнопок (callback_query)
-#      і повідомлення, звернені до бота (message; privacy mode лишається: у групі це лише @згадки,
-#      команди й відповіді на повідомлення бота).
+#      і повідомлення, звернені до бота (message; privacy mode лишається: у групі це лише команди
+#      й відповіді на повідомлення бота);
 # Запускати після `npx wrangler deploy`. Токен бота вводиться з клавіатури: його не видно на екрані,
 # він не потрапляє в історію команд і в аргументи процесів. Секрет ніде не виводиться.
 #
+#   3) задає меню команд бота (setMyCommands): /ask — Запитати, /help — Що я вмію.
+#
 #   worker/scripts/set-webhook.sh            — увімкнути (можна повторювати: секрет оновиться)
-#   worker/scripts/set-webhook.sh --info     — подивитися стан webhook
+#   worker/scripts/set-webhook.sh --commands — лише оновити меню команд (webhook і секрет не змінюються)
+#   worker/scripts/set-webhook.sh --info     — подивитися стан webhook і меню
 #   worker/scripts/set-webhook.sh --delete   — вимкнути (наприклад, щоб спрацював find-chat-id.sh)
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -43,8 +46,19 @@ const call = async (method, payload = {}) => {
   return body.result;
 };
 
+const COMMANDS = [
+  { command: "ask", description: "Запитати" },
+  { command: "help", description: "Що я вмію" },
+];
+const setCommands = async () => {
+  await call("setMyCommands", { commands: COMMANDS });
+  console.log("✅ Меню команд: /ask — Запитати, /help — Що я вмію.");
+};
+
 const mode = process.env.MODE;
-if (mode === "set") {
+if (mode === "--commands") {
+  await setCommands();
+} else if (mode === "set") {
   await call("setWebhook", {
     url: process.env.WEBHOOK_URL,
     secret_token: process.env.WEBHOOK_SECRET,
@@ -53,14 +67,17 @@ if (mode === "set") {
     max_connections: 10,
   });
   console.log("✅ Webhook увімкнено: кнопки під заявками й AI-помічник працюють.");
+  await setCommands();
 } else if (mode === "--delete") {
   await call("deleteWebhook", { drop_pending_updates: true });
   console.log("Webhook вимкнено: кнопки не працюватимуть, доки не запустите скрипт без --delete.");
 } else if (mode !== "--info") {
-  console.error("Невідомий параметр. Можна: без параметрів, --info або --delete.");
+  console.error("Невідомий параметр. Можна: без параметрів, --commands, --info або --delete.");
   process.exit(1);
 }
 
+const commands = await call("getMyCommands");
+console.log("Меню:", commands.map((c) => `/${c.command} — ${c.description}`).join(", ") || "(порожнє)");
 const info = await call("getWebhookInfo");
 console.log("Адреса:", info.url || "(не задано)");
 console.log("Події:", (info.allowed_updates || []).join(", ") || "усі");

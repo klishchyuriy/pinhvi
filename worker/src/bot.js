@@ -2,10 +2,12 @@
  * AI-помічник у Telegram для директорки й адміністратора (батьки цього бота не бачать).
  *
  * Коли бот відповідає:
- *   - у групі «Заявки Пінгві» — лише якщо до нього звертаються: @згадка, команда /…@бот або Reply
- *     на його відповідь (Reply на заявку, нагадування чи повідомлення про сайт — це розмова людей, не до бота);
- *     privacy mode увімкнено, тож інших повідомлень групи Telegram боту й не надсилає;
+ *   - у групі «Заявки Пінгві» — на команду /ask (з текстом або без: тоді просить написати запитання
+ *     у відповідь) і на Reply на його повідомлення (Reply на заявку, нагадування чи повідомлення про сайт —
+ *     це розмова людей, не до бота). Privacy mode увімкнено: звичайні повідомлення й навіть @згадки
+ *     Telegram боту не надсилає (код @згадки підтримує, але на практиці вони не доходять);
  *   - в особистих повідомленнях — завжди.
+ * Меню команд (/ask, /help) задає scripts/set-webhook.sh (setMyCommands).
  * Відповідає лише людям з ALLOWED_USER_IDS (секрет, id через кому) і лише в нашій групі чи в особистих;
  * решті — «Вибачте, це службовий бот садочка». /myid працює для всіх, щоб дізнатися свій id.
  *
@@ -36,16 +38,19 @@ export const TEXTS = {
   voiceUnclear: 'Не вдалося розібрати голосове. Спробуйте ще раз або напишіть текстом.',
   failed: 'Щось пішло не так, і я не зміг відповісти. Спробуйте, будь ласка, за хвилину.',
   empty: 'Не знайшов, що відповісти. Спробуйте запитати інакше.',
-  emptyQuestion: 'Я тут 🐧 Напишіть запитання, наприклад: «скільки заявок цього тижня?»',
+  askPrompt: 'Напишіть запитання у відповідь на це повідомлення 🐧\nНаприклад: «скільки заявок цього тижня?»',
 };
 
-export function helpText(username) {
-  const at = username ? `@${username}` : 'мене';
+/** Після /ask без тексту: Telegram одразу відкриває людині відповідь на це повідомлення. */
+const ASK_MARKUP = { force_reply: true, selective: true, input_field_placeholder: 'Ваше запитання' };
+
+export function helpText() {
   return [
     '🐧 Я помічник садочка «Пінгві». Розповідаю про заявки з сайту й про те, що шукають у Гуглі.',
     '',
-    `У групі звертайтеся через ${at} або відповідайте на моє повідомлення. В особистих — просто пишіть.`,
-    'Можна голосовим до 1 хвилини. Щобудня о 8:00 надсилаю ранковий підсумок.',
+    'В особистих повідомленнях просто пишіть або надсилайте голосові.',
+    'У групі натисніть /ask і напишіть запитання у відповідь або натисніть «Відповісти» на моє повідомлення.',
+    'Голосові — до 1 хвилини. Щобудня о 8:00 надсилаю ранковий підсумок.',
     '',
     'Наприклад:',
     '• скільки заявок за листопад?',
@@ -58,6 +63,9 @@ export function helpText(username) {
 
 /** Повідомлення бота, які належать CRM (заявки, нагадування, сайт): Reply на них — розмова людей. */
 const CRM_PREFIXES = ['🐧 Нова заявка', '🐧 Заявка на екскурсію', REMINDER_TEXT.split('\n')[0], SITE_DOWN_TEXT.split('\n')[0], '✅ Сайт знову працює'];
+
+/** Підказки бота: Reply на них — це нове запитання, їхній текст моделі як контекст не потрібен. */
+const NO_CONTEXT_PREFIXES = [TEXTS.askPrompt.split('\n')[0], helpText().split('\n')[0]];
 
 export function isCrmMessage(m) {
   if (!m) return false;
@@ -128,11 +136,12 @@ export async function handleMessage(env, msg, now) {
   const addressed = isPrivate || Boolean(cmd) || mentionsMe(text, entities, me) || (replyToMe && !isCrmMessage(reply));
   if (!addressed) return;
 
-  const send = (t) => tg(env, 'sendMessage', {
+  const send = (t, markup) => tg(env, 'sendMessage', {
     chat_id: chat.id,
     text: t,
     reply_parameters: { message_id: msg.message_id, allow_sending_without_reply: true },
     link_preview_options: { is_disabled: true },
+    ...(markup ? { reply_markup: markup } : {}),
   });
   const action = cmd ? COMMANDS[cmd.name] || 'help' : 'ask';
 
@@ -147,14 +156,14 @@ export async function handleMessage(env, msg, now) {
     return;
   }
   if (action === 'help') {
-    await send(helpText(me.username));
+    await send(helpText());
     return;
   }
 
   let question = cmd ? cmd.rest : stripMentions(text, me);
   const voice = msg.voice;
   if (!question && !voice) {
-    await send(TEXTS.emptyQuestion);
+    await send(TEXTS.askPrompt, ASK_MARKUP);
     return;
   }
   if (voice && (voice.duration || 0) > MAX_VOICE_SECONDS) {
@@ -193,7 +202,8 @@ export async function handleMessage(env, msg, now) {
       heard = `🎙 «${question.length > 200 ? `${question.slice(0, 200)}…` : question}»\n\n`;
     }
 
-    const context = replyToMe && !isCrmMessage(reply) ? reply.text : null;
+    const context = replyToMe && !isCrmMessage(reply)
+      && !NO_CONTEXT_PREFIXES.some((p) => (reply.text || '').startsWith(p)) ? reply.text : null;
     const model = env.AI_MODEL || DEFAULT_MODEL;
     const result = await ask(env, { question, context, now, model });
     await addNeurons(env, now, result.neurons);
