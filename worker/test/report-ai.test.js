@@ -163,6 +163,79 @@ test('google_stats: останні тижні з різницею; без дан
   assert.deepEqual(g.weeks, [{ week: '23–29 листопада', impressions: 310, clicks: 21, top_queries: ['садочок теремки'], impressions_change: 80, clicks_change: 6 }]);
 });
 
+/* ---------- site_status ---------- */
+
+function siteCtx({ checks = [], incidents = [] } = {}) {
+  const ctx = ctxWith([]);
+  const db = ctx.env.DB.sqlite;
+  for (const [at, ok] of checks) db.prepare('INSERT INTO site_checks (at, ok, status, ms) VALUES (?, ?, ?, 100)').run(at, ok ? 1 : 0, ok ? 200 : 503);
+  for (const [start, end] of incidents) db.prepare('INSERT INTO site_incidents (started_at, ended_at, alerted) VALUES (?, ?, 1)').run(start, end);
+  return ctx;
+}
+const MIN = 60000;
+
+test('site_status: працює зараз, збої за тиждень із тривалістю', async () => {
+  const ctx = siteCtx({
+    checks: [[NOW - 20 * MIN, true], [NOW - 10 * MIN, true], [NOW - 5 * MIN, true], [kyivToUtc(2026, 12, 2, 10, 0), false]],
+    incidents: [
+      [kyivToUtc(2026, 12, 2, 10, 0), kyivToUtc(2026, 12, 2, 10, 40)],
+      [kyivToUtc(2026, 11, 10, 9, 0), kyivToUtc(2026, 11, 10, 11, 0)], // поза тижнем
+    ],
+  });
+  const r = await runTool(ctx, 'site_status', {});
+  assert.deepEqual(r, {
+    site: 'pinhvi.com.ua',
+    right_now: 'працює',
+    last_check: '4 грудня о 14:55',
+    period: '28 листопада – 4 грудня',
+    checks: 4,
+    failed_checks: 1,
+    outages: 1,
+    total_downtime: '40 хв',
+    outages_list: [{ started: '2 грудня о 10:00', ended: '2 грудня о 10:40', duration: '40 хв' }],
+  });
+  assert.equal(r.note, undefined);
+  const nov = await runTool(ctx, 'site_status', { from: '2026-11-01', to: '2026-11-30' });
+  assert.equal(nov.outages, 1);
+  assert.equal(nov.total_downtime, '2 год');
+  assert.match(nov.note, /перевірок немає/); // у тесті за листопад перевірок немає, лише збій
+});
+
+test('site_status: сайт лежить зараз — «не відкривається з …», збій ще триває', async () => {
+  const ctx = siteCtx({
+    checks: [[NOW - 20 * MIN, false], [NOW - 10 * MIN, false]],
+    incidents: [[NOW - 20 * MIN, null]],
+  });
+  const r = await runTool(ctx, 'site_status', {});
+  assert.equal(r.right_now, 'не відкривається з 4 грудня о 14:40');
+  assert.deepEqual(r.outages_list, [{ started: '4 грудня о 14:40', ended: 'ще триває', duration: '20 хв' }]);
+  assert.equal(r.total_downtime, '20 хв');
+});
+
+test('site_status: одна невдала перевірка ще не збій; без перевірок і давні дані — чесні примітки', async () => {
+  const blip = await runTool(siteCtx({ checks: [[NOW - 15 * MIN, true], [NOW - 5 * MIN, false]] }), 'site_status', {});
+  assert.equal(blip.right_now, 'остання перевірка не вдалася, повторна — за 10 хвилин');
+  assert.equal(blip.outages, 0);
+  assert.equal(blip.total_downtime, 'збоїв не було');
+
+  const none = await runTool(siteCtx(), 'site_status', {});
+  assert.equal(none.right_now, 'перевірок ще не було');
+  assert.equal(none.last_check, undefined);
+  assert.match(none.note, /За цей період перевірок немає/);
+
+  const stale = await runTool(siteCtx({ checks: [[NOW - 3 * 3600000, true]] }), 'site_status', { from: '2026-06-01', to: '2026-12-04' });
+  assert.match(stale.note, /Остання перевірка була давно/);
+  assert.match(stale.note, /зберігаються 90 днів/);
+  assert.match((await runTool(siteCtx(), 'site_status', { from: 'вчора' })).error, /YYYY-MM-DD/);
+});
+
+test('про сайт модель знає з промту, функція site_status є в переліку', async () => {
+  const { systemPrompt } = await import('../src/assistant.js');
+  const { toolSchemas } = await import('../src/tools.js');
+  assert.match(systemPrompt(periodAnchors(NOW)), /чи відкривається сайт садочка pinhvi\.com\.ua/);
+  assert.ok(toolSchemas().some((t) => t.function.name === 'site_status'));
+});
+
 test('розпізнавання запитань про телефони й «хто дзвонив»', () => {
   assert.equal(asksForPhones('дай номер Олени'), true);
   assert.equal(asksForPhones('скинь телефони тих, хто чекає'), true);

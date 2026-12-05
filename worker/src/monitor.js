@@ -77,3 +77,25 @@ export async function pruneSiteChecks(env, now) {
   await env.DB.prepare('DELETE FROM site_checks WHERE at < ?1')
     .bind(now - CHECKS_RETENTION_DAYS * 24 * 60 * 60 * 1000).run();
 }
+
+/**
+ * Перевірки й збої сайту за період [from, to) — спільне для щотижневого звіту й AI-помічника.
+ * Простій рахується лише в межах періоду; незакінчений збій — до now.
+ */
+export async function siteStats(db, from, to, now) {
+  const checks = await db.prepare(
+    'SELECT COUNT(*) AS total, COALESCE(SUM(ok = 0), 0) AS failed FROM site_checks WHERE at >= ?1 AND at < ?2',
+  ).bind(from, to).first();
+  const { results } = await db.prepare(
+    `SELECT started_at, ended_at FROM site_incidents
+     WHERE started_at < ?2 AND (ended_at IS NULL OR ended_at > ?1) ORDER BY started_at`,
+  ).bind(from, to).all();
+  const incidents = results || [];
+  let downtime = 0;
+  for (const i of incidents) {
+    const end = Math.min(i.ended_at ?? now, to);
+    downtime += Math.max(0, end - Math.max(i.started_at, from));
+  }
+  const open = await db.prepare('SELECT started_at FROM site_incidents WHERE ended_at IS NULL ORDER BY id DESC LIMIT 1').first();
+  return { checks: checks.total, failed_checks: checks.failed, incidents, downtime_ms: downtime, open };
+}

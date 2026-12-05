@@ -70,12 +70,23 @@ export const FAKE_GSC = [
   { week_start: '2026-11-23', clicks: 21, impressions: 310, queries: ['садочок теремки', 'приватний садочок пінгві', 'садок park land', 'дитсадок голосіївський район'] },
 ];
 
+/** Перевірки сайту: останні 2 години все добре; 2 грудня 10:00–10:40 сайт не відкривався. */
+const DOWN_FROM = kyivToUtc(2026, 12, 2, 10, 0);
+const DOWN_TO = kyivToUtc(2026, 12, 2, 10, 40);
+export const FAKE_SITE_CHECKS = [
+  ...Array.from({ length: 12 }, (_, i) => [FAKE_NOW - (i + 1) * 600000, 1]),
+  ...Array.from({ length: 4 }, (_, i) => [DOWN_FROM + i * 600000, 0]),
+  [DOWN_TO, 1],
+];
+
 /** Записує вигадані дані в D1 (стирає попередні). */
 export async function seed(db) {
   await db.batch([
     db.prepare('DELETE FROM lead_events'),
     db.prepare('DELETE FROM leads'),
     db.prepare('DELETE FROM gsc_weekly'),
+    db.prepare('DELETE FROM site_checks'),
+    db.prepare('DELETE FROM site_incidents'),
   ]);
   const stmts = FAKE_LEADS.map((l, i) => db.prepare(
     `INSERT INTO leads (created_at, parent, phone, group_name, chat_id, message_id, status, status_by, status_at, max_stage)
@@ -85,6 +96,10 @@ export async function seed(db) {
   stmts.push(...FAKE_GSC.map((w) => db.prepare(
     'INSERT INTO gsc_weekly (week_start, clicks, impressions, queries, updated_at) VALUES (?1, ?2, ?3, ?4, ?5)',
   ).bind(w.week_start, w.clicks, w.impressions, JSON.stringify(w.queries), FAKE_NOW)));
+  stmts.push(...FAKE_SITE_CHECKS.map(([at, ok]) => db.prepare(
+    'INSERT INTO site_checks (at, ok, status, ms) VALUES (?1, ?2, ?3, 120)',
+  ).bind(at, ok, ok ? 200 : 503)));
+  stmts.push(db.prepare('INSERT INTO site_incidents (started_at, ended_at, alerted) VALUES (?1, ?2, 1)').bind(DOWN_FROM, DOWN_TO));
   await db.batch(stmts);
   return FAKE_LEADS.length;
 }
